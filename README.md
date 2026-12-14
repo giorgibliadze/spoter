@@ -17,7 +17,7 @@ Open http://localhost:3000. `npm run models` copies the installed MediaPipe WASM
 ```sh
 npm run typecheck
 npm test
-npm run build
+npm run build # uses the supported Webpack production compiler
 npm start
 npx playwright install chromium # if Chromium is not already installed
 npm run test:e2e
@@ -60,7 +60,7 @@ Monte Carlo perturbs each included viewing angle using an independent normal dis
 
 ## Practice methodology and privacy
 
-Practice stores dimensions, raw and corrected predictions, actual center, pixel and diagonal-normalized error, signed X/Y errors, angles, weights, angular uncertainties, settings, split, and UTC timestamp in IndexedDB. UI dates use the browser locale/timezone. Mean and median pixel error, signed bias, threshold counts, distribution, and chronological bars are descriptive statistics. Compare like-sized photographs when interpreting pixel errors. Calibration and evaluation records remain separate. The app cannot know whether the same photograph has been reuploaded or entered in both groups; users must avoid overlap and retain an independent evaluation set. Bias correction should be fixed before evaluating a held-out set. Historical records retain the settings and bias actually used at prediction time and are not retroactively rewritten.
+Practice stores dimensions, raw and corrected predictions, actual center, pixel and diagonal-normalized error, signed X/Y errors, angles, weights, angular uncertainties, settings, split, and UTC timestamp in IndexedDB. UI dates use Georgian formatting and the Asia/Tbilisi timezone. Mean and median pixel error, signed bias, threshold counts, distribution, and chronological bars are descriptive statistics. Compare like-sized photographs when interpreting pixel errors. Calibration and evaluation records remain separate. The app cannot know whether the same photograph has been reuploaded or entered in both groups; users must avoid overlap and retain an independent evaluation set. Bias correction should be fixed before evaluating a held-out set. Historical records retain the settings and bias actually used at prediction time and are not retroactively rewritten.
 
 Import validates shape, bounds, numerical values and recomputes stored error fields. Same record IDs are upserted in one transaction. Browser storage can be cleared, blocked, or unavailable in private mode; export important records. Photographs are not persisted and disappear on full page reload. Next.js serves the UI and local model files, with no image-upload endpoint. No Spoter account, cookies, or private endpoints are accessed. MediaPipe upstream library privacy and licensing terms apply; see https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker and the installed package notices.
 
@@ -79,3 +79,7 @@ Import validates shape, bounds, numerical values and recomputes stored error fie
 ## Validation scope
 
 Unit tests cover coordinate round trips, pointer-anchored zoom, resize consistency, forward/weighted intersections, parallel/near-parallel rejection, image boundaries, invalid inputs, robust outliers, manual edits, sampling, errors, bias separation, and inert MIME extraction. Browser tests cover image upload, drawing rays with a common endpoint, prediction, zoom invariance, undo/redo, practice persistence, export, responsive navigation, and actual model execution against a blank image with no invented detections. No accuracy claim is made on the unavailable practice photograph or on an unseen sports dataset.
+
+An optional real-face integration test can be run with `VISION_TEST_IMAGE_PATH=/absolute/path/portrait.jpg npm run test:e2e`. During implementation this was exercised with the public MediaPipe portrait at `https://storage.googleapis.com/mediapipe-assets/portrait.jpg`; the portrait is not bundled and is not the missing sports photograph.
+
+Verification completed in this workspace: TypeScript checks, 27 unit tests, 5 Chromium browser tests (including the optional real portrait), and the optimized Webpack production build. The default Turbopack production CSS subprocess was blocked by this execution environment, so `npm run build` explicitly uses `next build --webpack`. Development uses Next.js defaults.
