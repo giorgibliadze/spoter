@@ -3,3 +3,9 @@ node_modules/
 *.tsbuildinfo
 playwright-report/
 test-results/
+
+extension/node_modules/
+extension/dist/
+extension/sightlines-extension.zip
+extension/test-results/
+extension/playwright-report/

@@ -10,7 +10,10 @@
     "test": "vitest run",
     "models": "node scripts/setup-models.mjs",
     "test:e2e": "playwright test",
-    "format": "prettier --write src tests scripts *.ts *.mjs README.md package.json"
+    "format": "prettier --write src tests scripts *.ts *.mjs README.md package.json",
+    "extension:dev": "npm --prefix extension run dev",
+    "extension:build": "npm --prefix extension run build",
+    "extension:test": "npm --prefix extension run test"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "0.10.32",

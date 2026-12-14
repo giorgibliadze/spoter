@@ -1,0 +1,6 @@
+This distribution includes React and React DOM under their MIT licenses (see the accompanying notices).
+MediaPipe Tasks Vision 0.10.32 is copyright Google LLC and licensed under Apache-2.0.
+The packaged MediaPipe JavaScript/WASM files retain their upstream notices.
+The face detector, face landmark, and pose landmark assets are the public MediaPipe float16 v1 task assets; file sizes and SHA-256 hashes are recorded in models/manifest.json.
+Upstream library: https://github.com/google-ai-edge/mediapipe
+Model source URLs are listed in extension/README.md.

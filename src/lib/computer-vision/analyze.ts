@@ -10,11 +10,22 @@ let face: FaceDetector | undefined,
   landmarker: FaceLandmarker | undefined,
   pose: PoseLandmarker | undefined;
 const palette = ["#22d3ee", "#fb923c", "#c084fc", "#a78bfa", "#e879f9"];
+export type VisionAssets = { modelsBase: string; wasmBase: string };
+let assets: VisionAssets = { modelsBase: "/models", wasmBase: "/models/wasm" };
+export function configureVisionAssets(next: VisionAssets) {
+  if (
+    next.modelsBase !== assets.modelsBase ||
+    next.wasmBase !== assets.wasmBase
+  ) {
+    disposeModels();
+    assets = next;
+  }
+}
 async function models() {
-  const files = await FilesetResolver.forVisionTasks("/models/wasm");
+  const files = await FilesetResolver.forVisionTasks(assets.wasmBase);
   face ??= await FaceDetector.createFromOptions(files, {
     baseOptions: {
-      modelAssetPath: "/models/blaze_face_short_range.tflite",
+      modelAssetPath: assets.modelsBase + "/blaze_face_short_range.tflite",
       delegate: "CPU",
     },
     runningMode: "IMAGE",
@@ -22,7 +33,7 @@ async function models() {
   });
   landmarker ??= await FaceLandmarker.createFromOptions(files, {
     baseOptions: {
-      modelAssetPath: "/models/face_landmarker.task",
+      modelAssetPath: assets.modelsBase + "/face_landmarker.task",
       delegate: "CPU",
     },
     runningMode: "IMAGE",
@@ -32,7 +43,7 @@ async function models() {
   });
   pose ??= await PoseLandmarker.createFromOptions(files, {
     baseOptions: {
-      modelAssetPath: "/models/pose_landmarker_lite.task",
+      modelAssetPath: assets.modelsBase + "/pose_landmarker_lite.task",
       delegate: "CPU",
     },
     runningMode: "IMAGE",
@@ -98,6 +109,7 @@ export async function analyzeBitmap(
             detections.push(box);
         }
       }
+    progress("სახის წერტილების დამუშავება…");
     for (const box of detections) {
       const pad = box.width * 0.35;
       const x = Math.max(0, Math.floor(box.x - pad)),
@@ -140,6 +152,7 @@ export async function analyzeBitmap(
     }
     // Overlapping vertical crops help separate partially visible players in wide sports frames.
     // Crop locations depend only on image dimensions, never on a known answer or saved aim.
+    progress("სხეულის პოზის ანალიზი…");
     const regions = [{ x: 0, width: bitmap.width }];
     if (bitmap.width >= 1000 && bitmap.width > bitmap.height) {
       const width = Math.round(bitmap.width * 0.4);
