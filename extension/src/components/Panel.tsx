@@ -11,6 +11,9 @@ export type PanelActions = {
   remove: (id: string) => void;
   select: (id: string) => void;
   undo: () => void;
+  face: () => void;
+  correction: (id: string, degrees: number) => void;
+  reset: (id: string) => void;
 };
 export default function Panel({
   state,
@@ -170,6 +173,130 @@ export default function Panel({
             </select>
           </label>
           <Toggle
+            label="დიაგნოსტიკური რეჟიმი"
+            value={state.settings.debug}
+            onChange={(debug) => actions.update({ debug })}
+          />
+          {state.settings.debug && (
+            <div className="sl-muted">
+              ლურჯი — თავი; მწვანე — კალიბრირებული მზერა / ირისი; ყვითელი —
+              მოდელის ან ხელით მიმართულება; წითელი — ცენტრი.
+              <br />
+              აღმოჩენილი სახეები:{" "}
+              {state.playersData.filter((p) => p.faceBox).length}
+              <br />
+              გაანალიზებული მზერები:{" "}
+              {state.playersData.filter((p) => p.gazeValid).length}
+              <br />
+              ხელით მიმართულებები:{" "}
+              {
+                state.playersData.filter(
+                  (p) => p.source === "manual" && p.enabled,
+                ).length
+              }
+              <br />
+              გაზომილი თვალები:{" "}
+              {state.playersData.reduce(
+                (n, p) => n + (p.eyes?.filter((e) => e.usable).length ?? 0),
+                0,
+              )}
+              <br />
+              Gaze-LLE რუკები:{" "}
+              {state.playersData.filter((p) => p.modelAttention).length}
+              <br />
+              თავის პოზის შეფასებები:{" "}
+              {state.playersData.filter((p) => p.poseDirection).length}
+              <br />
+              შერწყმაში გამოყენებული მიმართულებები:{" "}
+              {state.prediction?.used.length ?? 0}
+              <br />
+              გამოთვლის მეთოდი:{" "}
+              {state.playersData.some((p) => p.source === "manual")
+                ? "ხელით მიმართულებები · წონიანი გადაკვეთა + მონტე კარლო"
+                : state.playersData.some((p) => p.modelAttention)
+                  ? "Gaze-LLE სცენის რუკების შერწყმა"
+                  : "თავის პოზის არეალი — ზუსტი ცენტრის გარეშე"}
+              {state.playersData.map((p, i) => (
+                <p key={p.id}>
+                  {i + 1}. {p.detectionMethod ?? "ხელით / სხეული"} · კუთხე{" "}
+                  {(
+                    (Math.atan2(
+                      p.target.y - p.origin.y,
+                      p.target.x - p.origin.x,
+                    ) *
+                      180) /
+                    Math.PI
+                  ).toFixed(1)}
+                  °<br />
+                  {p.faceOriginalPreview && (
+                    <img
+                      src={p.faceOriginalPreview}
+                      alt={`${p.name} საწყისი სახის არე`}
+                      width="192"
+                      height="192"
+                      style={{ display: "block", maxWidth: "100%" }}
+                    />
+                  )}
+                  {p.facePreview && (
+                    <img
+                      src={p.facePreview}
+                      alt={`${p.name} ორიგინალი სახე და თვალის წერტილები`}
+                      width="192"
+                      height="192"
+                      style={{ display: "block", maxWidth: "100%" }}
+                    />
+                  )}
+                  თავი:{" "}
+                  {p.poseDirection
+                    ? (
+                        (Math.atan2(p.poseDirection.y, p.poseDirection.x) *
+                          180) /
+                        Math.PI
+                      ).toFixed(1) + "°"
+                    : "მიუწვდომელია"}
+                  ; 3D yaw {p.yaw?.toFixed(1) ?? "—"}°, pitch{" "}
+                  {p.pitch?.toFixed(1) ?? "—"}°, roll{" "}
+                  {p.roll?.toFixed(1) ?? "—"}°<br />
+                  {p.rejectionReason ?? p.quality}
+                  <br />
+                  {p.refinementRuns !== undefined &&
+                    `წარმატებული ინფერენსები: ${p.refinementRuns}; თვალების მდებარეობის გაფანტვა: ${p.refinementSpread?.toFixed(2)} პქ`}
+                  <br />
+                  {p.eyes?.map((eye) => (
+                    <span key={eye.side} style={{ display: "block" }}>
+                      {eye.side === "left" ? "მარცხენა" : "მარჯვენა"} თვალი: u=
+                      {eye.u?.toFixed(3) ?? "—"}, v={eye.v?.toFixed(3) ?? "—"};
+                      სიგანე {eye.width?.toFixed(2) ?? "—"} პქ; გახსნა{" "}
+                      {eye.aperture?.toFixed(2) ?? "—"} პქ.{" "}
+                      {eye.reasons.length
+                        ? eye.reasons.join("; ")
+                        : "ირისის გეომეტრია გაზომილია; მზერის კალიბრაცია არ არის"}
+                    </span>
+                  ))}
+                  {p.modelAttention && (
+                    <span>
+                      Gaze-LLE:{" "}
+                      {p.modelAttention.inFrame === null
+                        ? "კადრში ყოფნის შეფასება არ არის"
+                        : p.modelAttention.inFrame >= 0.5
+                          ? "კადრში ყურადღება"
+                          : "კადრს გარეთ ყურადღება"}
+                      . სანდოობა არაკალიბრირებულია.
+                    </span>
+                  )}
+                  <br />
+                  თვალის მიმართულება:{" "}
+                  {p.eyeDirection
+                    ? "კალიბრირებული"
+                    : "მიუწვდომელია — მხოლოდ ირისის გაზომვა"}
+                </p>
+              ))}
+            </div>
+          )}
+          <button disabled={!state.photo || state.busy} onClick={actions.face}>
+            გამოტოვებული სახის მონიშვნა
+          </button>
+          <Toggle
             label="ცენტრის ჩვენება"
             value={state.settings.showCenter}
             onChange={(showCenter) => actions.update({ showCenter })}
@@ -271,7 +398,7 @@ export default function Panel({
                     type="range"
                     min="-180"
                     max="180"
-                    step=".5"
+                    step=".1"
                     value={
                       (Math.atan2(
                         p.target.y - p.origin.y,
@@ -283,6 +410,27 @@ export default function Panel({
                     onChange={(e) => actions.angle(p.id, +e.target.value)}
                   />
                 </label>
+                <label className="sl-label">
+                  კუთხის კორექცია ±90°{" "}
+                  <span>{(p.angleCorrection ?? 0).toFixed(1)}°</span>
+                  <input
+                    aria-label={`${p.name} კუთხის კორექცია`}
+                    type="range"
+                    min="-90"
+                    max="90"
+                    step=".1"
+                    value={p.angleCorrection ?? 0}
+                    onChange={(e) => actions.correction(p.id, +e.target.value)}
+                  />
+                </label>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    actions.reset(p.id);
+                  }}
+                >
+                  ავტომატური მნიშვნელობის აღდგენა
+                </button>
                 <label className="sl-label">
                   წონა <span>{p.weight.toFixed(2)}</span>
                   <input

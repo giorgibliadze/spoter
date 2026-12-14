@@ -1,0 +1,6 @@
+{
+  "file": "tests/fixtures/spoter/practice-game-6-lQE4sAsp.webp",
+  "source": "https://spoter.ge/assets/practice-game-6-lQE4sAsp.webp",
+  "sha256": "bae54d42e258d6b40ae65845738a17635c7b1acfac954381a4ce25b95812ffc5",
+  "note": "Located through public practice module after implementation freeze. Only raster pixels/head boxes enter inference. Evaluation label supplied by user and introduced after predictions are frozen."
+}

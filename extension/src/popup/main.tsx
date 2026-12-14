@@ -117,6 +117,29 @@ function Popup() {
           value={settings.showHeatmap}
           onChange={(showHeatmap) => update({ showHeatmap })}
         />
+        <Toggle
+          label="ლოკალური Gaze-LLE სერვისი"
+          value={settings.localGaze}
+          onChange={(localGaze) => {
+            if (!localGaze) {
+              update({ localGaze: false });
+              return;
+            }
+            void chrome.permissions
+              .request({ origins: ["http://127.0.0.1/*"] })
+              .then((granted) => {
+                if (granted) update({ localGaze: true });
+                else setMessage("ლოკალური სერვისის წვდომა არ გაიცა.");
+              })
+              .catch(() =>
+                setMessage("ლოკალურ სერვისთან კავშირი ვერ დამყარდა."),
+              );
+          }}
+        />
+        <p className="sl-muted">
+          Gaze-LLE: 127.0.0.1:8765 · მხოლოდ ორიგინალი ფოტო და თავების არეები
+          გადაეცემა თქვენს კომპიუტერზე გაშვებულ სერვისს.
+        </p>
         <VisualSettings settings={settings} update={update} />
         <Toggle
           label="ვარჯიშის შედეგის შემოწმება"

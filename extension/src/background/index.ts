@@ -3,6 +3,7 @@ import { isSiteUrl, rasterUrl } from "~/utils/security";
 import type { PracticeResult } from "~/types";
 const tokens = new Map<string, { tab: number; time: number }>();
 let writes = Promise.resolve();
+const gazeRequests = new Map<string, AbortController>();
 chrome.runtime.onInstalled.addListener(() => {
   void chrome.storage.local
     .get("settings")
@@ -78,6 +79,55 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           response.headers.get("content-type")?.split(";")[0] ?? "image/webp",
       };
     }
+    if (message?.type === "GAZE_CANCEL" && isSiteUrl(sender.url)) {
+      const key = String(sender.tab?.id) + ":" + message.id;
+      gazeRequests.get(key)?.abort();
+      gazeRequests.delete(key);
+      return { ok: true };
+    }
+    if (message?.type === "GAZE" && isSiteUrl(sender.url)) {
+      const settings = sanitizeSettings(
+        (await chrome.storage.local.get("settings")).settings,
+      );
+      if (
+        !settings.localGaze ||
+        !(await chrome.permissions.contains({
+          origins: ["http://127.0.0.1/*"],
+        }))
+      )
+        throw new Error(
+          "ლოკალური სერვისი გამორთულია ან წვდომა არ არის გაცემული.",
+        );
+      if (
+        typeof message.image !== "string" ||
+        message.image.length > 11200000 ||
+        !Array.isArray(message.heads) ||
+        message.heads.length > 10 ||
+        typeof message.id !== "string"
+      )
+        throw new Error("სერვისის მოთხოვნა არავალიდურია.");
+      const key = String(sender.tab?.id) + ":" + message.id,
+        controller = new AbortController();
+      gazeRequests.set(key, controller);
+      const timer = setTimeout(() => controller.abort(), 60000);
+      try {
+        const response = await fetch("http://127.0.0.1:8765/v1/predict", {
+          method: "POST",
+          credentials: "omit",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: message.image, heads: message.heads }),
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error(`Gaze-LLE HTTP ${response.status}`);
+        const data = await response.text();
+        if (data.length > 1500000)
+          throw new Error("სერვისის პასუხი ძალიან დიდია.");
+        return { ok: true, data: JSON.parse(data) };
+      } finally {
+        clearTimeout(timer);
+        gazeRequests.delete(key);
+      }
+    }
     if (message?.type === "SETTINGS") {
       let result;
       writes = writes
@@ -148,10 +198,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   };
   void handle()
     .then(sendResponse)
-    .catch(() =>
+    .catch((error) =>
       sendResponse({
         ok: false,
-        error: "მოქმედება ვერ შესრულდა. გამოიყენეთ ხელით კორექცია.",
+        error:
+          message?.type === "GAZE"
+            ? `ლოკალური Gaze-LLE მიუწვდომელია (${error instanceof Error ? error.message : "კავშირის შეცდომა"}). ბრაუზერის რეჟიმი შენარჩუნებულია.`
+            : "მოქმედება ვერ შესრულდა. გამოიყენეთ ხელით კორექცია.",
       }),
     );
   return true;

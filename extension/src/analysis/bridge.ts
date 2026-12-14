@@ -92,7 +92,7 @@ export class AnalysisBridge {
       throw error;
     }
     if (generation !== this.generation) {
-      if (payload.type === "analyze") payload.bitmap.close();
+      if ("bitmap" in payload) payload.bitmap.close();
       throw new DOMException("ანალიზი გაუქმდა.", "AbortError");
     }
     const id = ++this.id;
@@ -105,7 +105,7 @@ export class AnalysisBridge {
       this.pending.set(id, { resolve, reject, progress, timer });
       this.port!.postMessage(
         { ...payload, id },
-        payload.type === "analyze" ? [payload.bitmap] : [],
+        "bitmap" in payload ? [payload.bitmap] : [],
       );
     });
   }

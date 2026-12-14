@@ -8,6 +8,7 @@ export default defineManifest({
   minimum_chrome_version: "120",
   permissions: ["storage"],
   host_permissions: ["https://spoter.ge/*", "https://www.spoter.ge/*"],
+  optional_host_permissions: ["http://127.0.0.1/*"],
   background: { service_worker: "src/background/index.ts", type: "module" },
   action: {
     default_title: "ბურთის ცენტრი",

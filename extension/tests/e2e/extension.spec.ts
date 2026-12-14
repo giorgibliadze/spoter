@@ -74,11 +74,14 @@ test("loads the actual MV3 extension and initializes packaged models for the sup
   await page.goto("https://spoter.ge/practice");
   const panel = page.locator("#sightlines-extension");
   await expect(panel).toBeAttached();
-  await expect(panel.locator(".sl-stage")).toContainText(
-    "აღმოჩენილია 2 მოთამაშე",
-    { timeout: 70000 },
-  );
+  await expect(panel.locator(".sl-stage")).toContainText("მხოლოდ თავის პოზა", {
+    timeout: 70000,
+  });
   await expect(panel.getByTestId("sl-x")).toHaveText("—");
+  await panel.getByLabel("დიაგნოსტიკური რეჟიმი", { exact: true }).check();
+  await expect(
+    panel.locator(".sl-muted").filter({ hasText: "აღმოჩენილი სახეები:" }),
+  ).toContainText("აღმოჩენილი სახეები: 2");
   await page.screenshot({
     path: "test-results/extension-inference.png",
     fullPage: true,
@@ -389,4 +392,47 @@ test("SPA photo replacement/remount clears stale coordinates, reuses cached infe
   await popup3.close();
   await page.bringToFront();
   await expect(host.locator(".sl-panel")).toBeVisible();
+});
+
+test("a manually selected face region runs real landmark inference without placing native pins", async () => {
+  await page.goto("https://spoter.ge/practice");
+  const host = page.locator("#sightlines-extension");
+  await expect(host.locator(".sl-stage")).toContainText("მხოლოდ თავის პოზა", {
+    timeout: 70000,
+  });
+  await host
+    .getByRole("button", { name: "გამოტოვებული სახის მონიშვნა", exact: true })
+    .click();
+  const before = await page.evaluate(() =>
+    Number(
+      (window as unknown as { nativeSelections: number }).nativeSelections ?? 0,
+    ),
+  );
+  const r = await page
+    .locator('[data-testid="game-image-plane"] > img')
+    .boundingBox();
+  if (!r) throw new Error("Missing image");
+  // Region identifies the visible face only; no answer coordinates enter inference.
+  for (const [x, y] of [
+    [820, 670],
+    [940, 790],
+  ])
+    await page.mouse.click(
+      r.x + (x / 1600) * r.width,
+      r.y + (y / 1066) * r.height,
+    );
+  await expect(host.locator(".sl-stage")).toContainText("მხოლოდ თავის პოზა", {
+    timeout: 70000,
+  });
+  await expect(
+    host.locator(".sl-muted").filter({ hasText: "ანალიზის ხარისხი:" }),
+  ).toContainText("სახის არე ხელით არჩეულია");
+  expect(
+    await page.evaluate(() =>
+      Number(
+        (window as unknown as { nativeSelections: number }).nativeSelections ??
+          0,
+      ),
+    ),
+  ).toBe(before);
 });

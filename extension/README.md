@@ -17,7 +17,7 @@ The build has already generated:
 
 To install from the ZIP elsewhere, extract it into a directory and select that extracted directory with **Load unpacked**. A ZIP is a transport archive, not a Chrome Web Store signed CRX.
 
-The production extension needs no development server, open Next.js tab, Python process, paid API key or remotely hosted executable code. Original game image assets are read from the permitted Spoter hosts without authentication cookies. Models, WASM, JavaScript, UI and icons are included in the build.
+The browser-only fallback needs no development server, open Next.js tab, Python process, paid API key or remotely hosted executable code. The optional Gaze-LLE scene model uses the local Python service described in [gaze-service/README.md](gaze-service/README.md). Original game image assets are read from the permitted Spoter hosts without authentication cookies. Models, WASM, JavaScript, UI and icons are included in the build.
 
 ## Exact terminal commands
 
@@ -65,7 +65,7 @@ The test command rebuilds production first and launches the actual unpacked exte
 
 ## Operation
 
-**Automatic mode** is the default. Image loading, SPA updates, source replacements and remounts are observed. The panel reports actual processing stages, player count, heuristic quality and elapsed time. A center is shown only if the available rays produce a valid forward, in-bounds intersection. Iris cues are preferred; head orientation supplies an explicitly weaker fallback. Two detected bodies do not imply two usable gaze estimates.
+**Automatic mode** is the default. Image loading, SPA updates, source replacements and remounts are observed. The panel reports actual processing stages, player count, heuristic quality and elapsed time. Head-only automatic evidence produces a diagnostic region without a precise center. Optional Gaze-LLE produces independent scene attention maps and a shared-attention hypothesis when their support regions overlap. Iris geometry is measured independently but is never converted to arbitrary uncalibrated angles. Two detected bodies do not imply two usable gaze estimates.
 
 **Hybrid mode** preserves detected players and permits correction. Use **ხელით კორექტირება** to take ownership of drawing gestures. Enable/disable individual players, change weights, angles and uncertainty, or move origins, targets and visible face landmarks. Head pose remains distinct from eye gaze.
 
@@ -83,7 +83,9 @@ The panel is draggable, collapsible and hideable. If hidden, restore it from the
 - `src/background`: extension settings writes, bounded public-image reads, authenticated local bridge handshake and practice storage.
 - `src/analysis`: hidden packaged extension-origin worker host and transferable MessageChannel bridge.
 - `src/workers`: local inference and Monte Carlo prediction worker.
-- `src/prediction`: automatic gaze/head selection using the original shared algorithms.
+- `src/prediction`: angular evidence regions, scene-model heatmap fusion and shared manual-ray algorithms.
+- `src/vision`: multi-scale face recovery, per-eye measurements and canonical 3D head transforms.
+- `gaze-service`: optional loopback FastAPI/PyTorch Gaze-LLE service, source/weight setup, tests and licenses.
 - `src/overlay`: clipped Canvas rendering and original-pixel ↔ viewport transforms.
 - `public/models`, `public/wasm`: packaged inference assets; `models/manifest.json` records hashes.
 
@@ -141,15 +143,19 @@ WASM/loader JavaScript is copied from the extension's pinned `@mediapipe/tasks-v
 Verified:
 
 - Production Manifest V3 folder and ZIP with all required model/runtime resources.
-- Extension TypeScript and 11 unit/package tests.
-- Five real unpacked-Chromium workflows: actual local inference; popup persistence/manual marker/native-control passthrough; zoom/pan/devicePixelRatio/fullscreen synchronization; pre-reveal validation; SPA photo replacement/remount/hide/disable/reset.
+- Extension TypeScript and 27 unit/package/mathematical tests.
+- Seven real unpacked-Chromium workflows, including real optional Gaze-LLE inference and per-face crop recovery: actual local inference; popup persistence/manual marker/native-control passthrough; zoom/pan/devicePixelRatio/fullscreen synchronization; pre-reveal validation; SPA photo replacement/remount/hide/disable/reset.
 - A read-only live public `https://spoter.ge/practice` smoke test: extension injection, original 1600 × 1066 image acquisition, packaged model initialization, two detected players and zero page errors. No native selection was clicked or submitted. Broader control tests use fixtures rather than authenticated/paid live games.
 - Existing Next.js TypeScript, 63 automated tests (including the full-upload regression), 11 production browser tests and production build.
 
-Automatic gaze is an uncalibrated 2-D estimate. Yaw/pitch/roll are approximate face geometry, not camera-calibrated 3-D measurements. Profile/tiny/occluded eyes can be unusable; head direction is not identical to eye gaze, and players may look at different objects. In the supplied/live first practice photograph, both players were detected but there was insufficient reliable gaze evidence for an automatic center; the extension explicitly offered manual correction. It did not guess a red marker.
+Head pose is estimated from canonical facial transformation matrices with a virtual-camera assumption, not a calibrated physical camera. Per-eye iris geometry has explicit original-pixel and consistency checks. No calibrated iris-to-gaze mapping is claimed. The optional dedicated Gaze-LLE model uses the full original scene and head regions; attention maps and display coordinates are not calibrated accuracy percentages. Neither shared attention nor exact ball position is guaranteed. The latest per-image measurements, errors and failure cases are in [ANALYSIS-REPORT.md](ANALYSIS-REPORT.md).
 
-A single photo does not establish ball trajectory, jump velocity, exact original ball position or physical ball diameter. Body pose provides visible context. Forensic ball reconstruction, a validated eye tracker, adaptive extension calibration, and a Python backend are not implemented. All implemented inference is local.
+A single photo does not establish ball trajectory, jump velocity or physical ball diameter. Body/arm geometry is descriptive context; it is not a separately weighted target vote on top of a scene model that already sees it. Forensic ball reconstruction, a calibrated eye tracker and adaptive calibration are not implemented. Inference stays on the device, including the optional Python service. No remote model inference API is used.
 
 Current integration assumes Spoter's supplied axis-aligned image-plane/frame DOM and object-fill image behavior. Changes to site selectors, rotated/skewed imagery or letterboxed image content would need an adapter. Public raster reads are limited to the permitted hosts' `/assets/` JPG/PNG/WEBP resources, 8 MB per resource and 40 megapixels; inaccessible/CORS-protected/unsupported originals fall back to manual tools. Browser/driver limitations affecting WASM or offscreen image processing are reported visibly. Practice history belongs to Chrome extension storage and is not automatically synchronized with the Next.js IndexedDB dataset.
 
 Relevant platform references: [CRXJS](https://crxjs.dev/), [Chrome extension CSP](https://developer.chrome.com/docs/extensions/reference/manifest/content-security-policy), [Playwright extension testing](https://playwright.dev/docs/chrome-extensions).
+
+### Updated analysis engine
+
+The extension now includes multi-scale face/profile recovery, 3D head-pose matrices, angular attention fusion, diagnostic overlays, and manual face-region inference. See [the implementation and measured accuracy report](ANALYSIS-REPORT.md) for root causes, test results and limitations. Start the optional local service, then reproduce the blind comparison with `npm run evaluate`; its browser harness is test-only and excluded from the installable bundle. Reload the extension and Spoter tab after replacing `dist/`.

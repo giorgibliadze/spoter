@@ -126,7 +126,7 @@ describe("reused original prediction engine", () => {
       automaticPrediction([p], size, 1000, true).prediction.center,
     ).toBeNull();
   });
-  it("uses the existing head fallback with explicitly reduced reliability", () => {
+  it("keeps head-only attention as a region without a precise center", () => {
     const left = ray("a", 200, 800, 400, 600),
       right = ray("b", 1400, 800, 1200, 600);
     for (const p of [left, right]) {
@@ -139,8 +139,8 @@ describe("reused original prediction engine", () => {
     right.yaw = -45;
     const result = automaticPrediction([left, right], size, 1000, true);
     expect(result.source).toBe("head");
-    expect(result.prediction.center?.x).toBeCloseTo(800);
-    expect(result.prediction.center?.y).toBeCloseTo(200);
+    expect(result.prediction.center).toBeNull();
+    expect(result.prediction.heatmap).toHaveLength(4096);
     expect(result.prediction.reliability).toBe("low");
   });
 });

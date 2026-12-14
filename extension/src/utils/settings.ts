@@ -1,6 +1,8 @@
 import type { Settings } from "~/types";
 export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
+  debug: false,
+  localGaze: false,
   automatic: true,
   showPanel: true,
   showCenter: true,
@@ -34,6 +36,8 @@ export function sanitizeSettings(raw: unknown): Settings {
   const next = { ...DEFAULT_SETTINGS };
   for (const key of [
     "enabled",
+    "debug",
+    "localGaze",
     "automatic",
     "showPanel",
     "showCenter",

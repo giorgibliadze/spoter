@@ -1,0 +1,118 @@
+{
+  "date": "2026-12-14T13:29:45.511Z",
+  "note": "Production inference frozen before first Game 6 inference. No tuning against Game 6 results.",
+  "files": [
+    {
+      "file": "extension/gaze-service/app.py",
+      "sha256": "9f2be0a25c86334146dc499b300310f27e6378f99de369e9a240ae182124bcf5"
+    },
+    {
+      "file": "extension/gaze-service/model-manifest.json",
+      "sha256": "c3d308a0586c2bf01a27899cbbd5532dcda7bbee36e723eacd75d3c9fc2cd35d"
+    },
+    {
+      "file": "extension/gaze-service/model.py",
+      "sha256": "6f12ecf2ca8db74948d928dd9064e3c12ed04db3103e3d056453567a4530315d"
+    },
+    {
+      "file": "extension/src/analysis/bridge.ts",
+      "sha256": "a437bd034798e1fa08f3c5e4dce836427aabcc1c4bb3ed3a79c3e529a5f29f83"
+    },
+    {
+      "file": "extension/src/analysis/runner.html",
+      "sha256": "9465483154caa7c95d2cf2540841d07a8cdec0f5a028f1773d39d36cbf9f2ada"
+    },
+    {
+      "file": "extension/src/analysis/runner.ts",
+      "sha256": "98986424dcac6566dfc23eea02ec8368c05084ada52f501d222c1ceee47b111e"
+    },
+    {
+      "file": "extension/src/background/index.ts",
+      "sha256": "83190c5f4c482b0dc5e294b4f182e0aabc79bf2af8fbe49aa5d2ed1d1375de4b"
+    },
+    {
+      "file": "extension/src/components/Controls.tsx",
+      "sha256": "65aa591db61277f248aa7d314830c0b9499b8b42a0df2b20ad581df932feae13"
+    },
+    {
+      "file": "extension/src/components/Panel.tsx",
+      "sha256": "ed8151f3b51a9c0fe0eb53f4a4c2dc4ca0e36c7236b0c7b0350f2a8c9a65dabb"
+    },
+    {
+      "file": "extension/src/components/ui.css",
+      "sha256": "93c7e281298652682ebf91eaba80bf2105ec55928c72d0b0c51a40abebf7d72a"
+    },
+    {
+      "file": "extension/src/content/controller.ts",
+      "sha256": "f9a678ac4d00f423902fd5dc872b80f85078b674e83dc3887a646de8213d5662"
+    },
+    {
+      "file": "extension/src/content/index.tsx",
+      "sha256": "c935a91527fab2785241fbce99aff8d5d2e8c8a525a8db48d1dba8ff312e3d43"
+    },
+    {
+      "file": "extension/src/content/photograph.ts",
+      "sha256": "4280932cb264e87340a46c77f6981cc3da68183ddccc332fcaa5223e32d1d206"
+    },
+    {
+      "file": "extension/src/overlay/geometry.ts",
+      "sha256": "c5b04ce2d70f130f10f90bdcfbfcdf5eb86afebfb70e533fe7e9484c23a688ac"
+    },
+    {
+      "file": "extension/src/overlay/render.ts",
+      "sha256": "c75a131d08771bab401fd2610c10698cf41007ff9e19b54b626909b55f3e96c0"
+    },
+    {
+      "file": "extension/src/popup/index.html",
+      "sha256": "8834b892729621951605dbb877f31cc72ec5cdd54d54bdc35a5f41b354976a2b"
+    },
+    {
+      "file": "extension/src/popup/main.tsx",
+      "sha256": "00e3e0f73f686807d27aa9a5d122afd80ec54bff55bfb23b6c42c7f3a08167af"
+    },
+    {
+      "file": "extension/src/prediction/attention.ts",
+      "sha256": "7c83fb3b02f9a3bae09bd8b3d91243aa7a4b2bf3e82fe68d34a74c6a5d69598b"
+    },
+    {
+      "file": "extension/src/prediction/automatic.ts",
+      "sha256": "c7ecd825f07d6d45b34c8f328c47a594adc6a1dbf2c93c8bc52f615c596c6bf7"
+    },
+    {
+      "file": "extension/src/prediction/gaze-map.ts",
+      "sha256": "d058759ffdd9918d9d1890512dcd03eea1c372f3fffc763520dbdaa2b9768484"
+    },
+    {
+      "file": "extension/src/types/index.ts",
+      "sha256": "8a351facd428b07b2e6182621eedd1532685ce0007dd76a3812e398f1133821d"
+    },
+    {
+      "file": "extension/src/utils/security.ts",
+      "sha256": "99f8e47fa3d3f68ab31399cfc8df6ab4d4cb1c6435936c1c28b43bc43af442f1"
+    },
+    {
+      "file": "extension/src/utils/settings.ts",
+      "sha256": "fd62c9af4bbf1c16477a76c6fe308e0adcd49a515af662e5c6b65ea90d9fc012"
+    },
+    {
+      "file": "extension/src/vision/analyze.ts",
+      "sha256": "03fc497b08f1fc8bbd033ac4c389c8e82294d25fbf016a05eea5309b64609a52"
+    },
+    {
+      "file": "extension/src/vision/context.ts",
+      "sha256": "c2da877178ae31af4937f4957ea2ae0ed7939d03375c26806a52efad866f8da0"
+    },
+    {
+      "file": "extension/src/vision/eyes.ts",
+      "sha256": "59426ffc6ac6f4029ce167fb8849d8ede26cae1147de824bdfa149eebab01959"
+    },
+    {
+      "file": "extension/src/vision/pose.ts",
+      "sha256": "c340e511c69c4774fe3a9a7839d8cff407a28740d0393701d456c74fec6b23ce"
+    },
+    {
+      "file": "extension/src/workers/analysis.worker.ts",
+      "sha256": "bd6e53e29767fb4ed4276d2757ac6ccbf51f17c1db0c553530a12951dfee72d8"
+    }
+  ]
+}

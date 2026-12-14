@@ -124,8 +124,38 @@ export class OverlayRenderer {
     }
     for (const player of state.playersData) {
       const selected = player.id === state.selected;
+      if (state.settings.debug && player.faceBox) {
+        const b = player.faceBox,
+          a = screen({ x: b.x, y: b.y }),
+          z = screen({ x: b.x + b.width, y: b.y + b.height });
+        ctx.strokeStyle = player.color;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(a.x, a.y, z.x - a.x, z.y - a.y);
+        if (player.enabled) {
+          const d = direction(player),
+            angle = Math.atan2(d.y, d.x),
+            sigma = (player.uncertainty * Math.PI) / 180,
+            len = Math.hypot(state.size.width, state.size.height);
+          const o = screen(player.origin),
+            a = screen({
+              x: player.origin.x + Math.cos(angle - sigma) * len,
+              y: player.origin.y + Math.sin(angle - sigma) * len,
+            }),
+            b = screen({
+              x: player.origin.x + Math.cos(angle + sigma) * len,
+              y: player.origin.y + Math.sin(angle + sigma) * len,
+            });
+          ctx.beginPath();
+          ctx.moveTo(o.x, o.y);
+          ctx.lineTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.closePath();
+          ctx.fillStyle = player.color + "12";
+          ctx.fill();
+        }
+      }
       ctx.globalAlpha = player.enabled ? 1 : 0.35;
-      if (state.settings.showRays || state.editing) {
+      if (state.settings.showRays || state.settings.debug || state.editing) {
         const d = direction(player),
           length = Math.hypot(state.size.width, state.size.height) * 2;
         ctx.setLineDash(player.enabled ? [] : [5, 5]);
@@ -135,7 +165,11 @@ export class OverlayRenderer {
             x: player.origin.x + d.x * length,
             y: player.origin.y + d.y * length,
           },
-          player.color,
+          state.settings.debug
+            ? player.modelAttention || player.source === "manual"
+              ? "#facc15"
+              : "#3b82f6"
+            : player.color,
           selected ? 2 : 1.4,
         );
         ctx.setLineDash([]);
@@ -146,7 +180,32 @@ export class OverlayRenderer {
         ctx.fillStyle = player.color;
         ctx.fillText(player.name, q.x + 9, q.y - 9);
       }
-      if (state.settings.showLandmarks)
+      if (state.settings.debug) {
+        const len = Math.hypot(state.size.width, state.size.height) * 2;
+        if (player.poseDirection)
+          line(
+            player.origin,
+            {
+              x: player.origin.x + player.poseDirection.x * len,
+              y: player.origin.y + player.poseDirection.y * len,
+            },
+            "#3b82f6",
+            1,
+          );
+        if (player.eyeDirection)
+          line(
+            player.origin,
+            {
+              x: player.origin.x + player.eyeDirection.x * len,
+              y: player.origin.y + player.eyeDirection.y * len,
+            },
+            "#22c55e",
+            1.5,
+          );
+        for (const eye of player.eyes ?? [])
+          if (eye.iris) dot(eye.iris, "#22c55e", 1.5);
+      }
+      if (state.settings.showLandmarks || state.settings.debug)
         for (const landmark of player.landmarks ?? [])
           if (
             landmark.name.startsWith("eye") ||
@@ -166,6 +225,8 @@ export class OverlayRenderer {
         }
     }
     ctx.globalAlpha = 1;
+    if (state.settings.debug)
+      for (const p of prediction?.alternatives ?? []) dot(p, "#facc15", 4);
     if (state.pending) {
       dot(state.pending, "#10b981", 4);
       if (cursor) line(state.pending, cursor, "#10b981", 1.5);

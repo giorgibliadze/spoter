@@ -1,8 +1,31 @@
-import type { Player, Prediction, Point, Size } from "@/types";
-export type { Player, Prediction, Point, Size };
+import type { Player as BasePlayer, Prediction, Point, Size } from "@/types";
+export type { Prediction, Point, Size };
+export type FaceBox = { x: number; y: number; width: number; height: number };
+export type Player = BasePlayer & {
+  faceBox?: FaceBox;
+  headBox?: FaceBox;
+  detectionMethod?: string;
+  detectionConfidence?: number;
+  faceQuality?: number;
+  landmarkQuality?: number;
+  rejectionReason?: string;
+  poseDirection?: Point;
+  gazeValid?: boolean;
+  eyes?: import("~/vision/eyes").EyeMeasurement[];
+  refinementRuns?: number;
+  refinementSpread?: number;
+  facePreview?: string;
+  faceOriginalPreview?: string;
+  eyeDirection?: Point;
+  modelAttention?: { heatmap: number[]; inFrame: number | null; model: string };
+  angleCorrection?: number;
+  automaticTarget?: Point;
+};
 export type Mode = "automatic" | "hybrid" | "manual";
 export type Settings = {
   enabled: boolean;
+  debug: boolean;
+  localGaze: boolean;
   automatic: boolean;
   showPanel: boolean;
   showCenter: boolean;
@@ -29,10 +52,20 @@ export type Settings = {
 export type AnalysisResult = {
   players: Player[];
   prediction: Prediction;
-  source: "gaze" | "head" | "insufficient";
+  source: "gaze" | "head" | "model" | "insufficient";
+  serviceNote?: string;
   detected: Player[];
 };
 export type WorkerRequest =
+  | {
+      type: "recover";
+      id: number;
+      bitmap: ImageBitmap;
+      region: FaceBox;
+      players: Player[];
+      samples: number;
+      robust: boolean;
+    }
   | {
       type: "analyze";
       id: number;
@@ -101,4 +134,5 @@ export type UiState = PublicStatus & {
   editing: boolean;
   pending: Point | null;
   validationNote: string;
+  selectingFace?: boolean;
 };

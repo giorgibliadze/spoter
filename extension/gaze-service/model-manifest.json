@@ -1,0 +1,20 @@
+[
+  {
+    "file": "gazelle_dinov2_vitb14.pt",
+    "url": "https://github.com/fkryan/gazelle/releases/download/v1.0.0/gazelle_dinov2_vitb14.pt",
+    "sha256": "525a69495c0db475fa8522b164aba3cfabeaa0dd60adb7be5e13dd73e56d70e1",
+    "bytes": 12367906
+  },
+  {
+    "file": "gazelle_dinov2_vitb14_inout.pt",
+    "url": "https://github.com/fkryan/gazelle/releases/download/v1.0.0/gazelle_dinov2_vitb14_inout.pt",
+    "sha256": "451f76e5a1fa14429283d8612785d9aa94362f4754cb8a27d650482e3a2ac00e",
+    "bytes": 12503655
+  },
+  {
+    "file": "dinov2_vitb14_pretrain.pth",
+    "url": "https://dl.fbaipublicfiles.com/dinov2/dinov2_vitb14/dinov2_vitb14_pretrain.pth",
+    "sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+    "bytes": 346378731
+  }
+]

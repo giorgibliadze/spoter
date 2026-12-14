@@ -93,15 +93,3 @@ Open `/dataset` (**სასწავლო მონაცემები**) fo
 The dataset includes visual prediction/actual comparison, per-module evaluation, candidate ranking, manual correction audit, searchable records and metadata export. Unavailable/unreliable AI capabilities remain explicitly unscored. Adaptive calibration is gated on 20 independent training and 10 fresh evaluation photographs; accepted corrections are versioned and applied only to future unseen images. The existing manual editor and practice history remain available.
 
 See [Practice Dataset Importer](docs/practice-dataset-importer.md) for the exact five-pin regression, storage schema, data-leakage boundary, original-image matching, ZIP limits and calibration methodology.
-
-## Chrome Extension
-
-The installable Manifest V3 extension is in [`extension/`](extension/README.md). It runs directly on Spoter pages with locally packaged models, a floating Georgian control panel, automatic/hybrid/manual analysis, precise Canvas markers and optional pre-reveal practice validation. The existing Next.js application remains available.
-
-```sh
-cd extension
-npm install
-npm run build
-```
-
-Load `extension/dist` through `chrome://extensions` → Developer mode → Load unpacked. The build also creates `extension/sightlines-extension.zip`. Root shortcuts are `npm run extension:dev`, `npm run extension:build`, and `npm run extension:test`. See the [reuse audit](docs/extension-project-audit.md) for shared algorithms and preserved application behavior.

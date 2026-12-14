@@ -1,7 +1,8 @@
 import {
   analyzeBitmap,
+  recoverFace,
   configureVisionAssets,
-} from "@/lib/computer-vision/analyze";
+} from "~/vision/analyze";
 import { predict } from "@/lib/prediction";
 import { automaticPrediction } from "~/prediction/automatic";
 import type { WorkerRequest, WorkerResponse } from "~/types";
@@ -14,7 +15,53 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   const send = (value: Omit<WorkerResponse, "id">) =>
     self.postMessage({ id: request.id, ...value });
   try {
-    if (request.type === "analyze") {
+    if (request.type === "recover") {
+      const size = {
+        width: request.bitmap.width,
+        height: request.bitmap.height,
+      };
+      try {
+        const faces = await recoverFace(request.bitmap, request.region, "ხელით არჩეული სახე",true);
+        if (!faces.length)
+          throw new Error(
+            "არჩეულ არეში სახე ვერ გამოვლინდა. სცადეთ უფრო ფართო არე ან ხელით მზერის მიმართულება.",
+          );
+        const players = [...request.players];
+        for (const face of faces) {
+          const index = players.findIndex(
+            (p) =>
+              Math.hypot(
+                p.origin.x - face.origin.x,
+                p.origin.y - face.origin.y,
+              ) <
+              Math.max(request.region.width, request.region.height) * 0.5,
+          );
+          if (index >= 0)
+            players[index] = {
+              ...face,
+              id: players[index].id,
+              name: players[index].name,
+              color: players[index].color,
+            };
+          else
+            players.push({
+              ...face,
+              name: `მოთამაშე ${players.length + 1}`,
+              color: players.length % 2 ? "#facc15" : "#22d3ee",
+            });
+        }
+        send({
+          result: automaticPrediction(
+            players,
+            size,
+            request.samples,
+            request.robust,
+          ),
+        });
+      } finally {
+        request.bitmap.close();
+      }
+    } else if (request.type === "analyze") {
       const size = {
         width: request.bitmap.width,
         height: request.bitmap.height,
@@ -22,6 +69,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       const players = await analyzeBitmap(request.bitmap, (status) =>
         send({ status }),
       );
+      console.info("Sightlines eye diagnostics",players.map(p=>({id:p.id,method:p.detectionMethod,runs:p.refinementRuns,eyes:p.eyes,rejection:p.rejectionReason})));
       send({ status: "მზერისა და გადაკვეთის გამოთვლა…" });
       send({
         result: automaticPrediction(
@@ -53,7 +101,9 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     console.error("Sightlines local inference:", error);
     send({
       error:
-        "მოდელები ვერ ჩაიტვირთა ან ფოტოს ანალიზი ვერ შესრულდა. ხელით კორექცია ხელმისაწვდომია.",
+        error instanceof Error && /[\u10a0-\u10ff]/.test(error.message)
+          ? error.message
+          : "მოდელები ვერ ჩაიტვირთა ან ფოტოს ანალიზი ვერ შესრულდა. ხელით კორექცია ხელმისაწვდომია.",
     });
   }
 };

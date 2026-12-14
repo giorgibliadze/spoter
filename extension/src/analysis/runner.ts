@@ -43,10 +43,7 @@ window.addEventListener("message", async (event) => {
     try {
       activeId = e.data.id;
       start();
-      worker!.postMessage(
-        e.data,
-        e.data.type === "analyze" ? [e.data.bitmap] : [],
-      );
+      worker!.postMessage(e.data, "bitmap" in e.data ? [e.data.bitmap] : []);
     } catch {
       port.postMessage({
         id: "id" in e.data ? e.data.id : 0,

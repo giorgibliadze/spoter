@@ -1,0 +1,10 @@
+numpy==1.26.4
+torch==2.2.2
+torchvision==0.17.2
+timm==0.9.16
+fastapi==0.115.14
+uvicorn==0.34.3
+pillow==11.3.0
+httpx==0.28.1
+matplotlib==3.9.4
+scikit-learn==1.5.2

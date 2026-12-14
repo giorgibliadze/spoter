@@ -1,0 +1,840 @@
+{
+  "date": "2026-12-14T13:32:10.465Z",
+  "results": [
+    {
+      "game": 4,
+      "algorithm": "refined-eye/browser-only",
+      "players": 2,
+      "faces": 2,
+      "validDirections": 2,
+      "eyeGazeDirections": 0,
+      "center": null,
+      "method": "head",
+      "reason": null,
+      "ms": 2753.0999999996275,
+      "observations": [
+        {
+          "origin": {
+            "x": 886.620700776577,
+            "y": 727.1769312620163
+          },
+          "target": {
+            "x": 1041.616850184544,
+            "y": 635.6553836969586
+          },
+          "yaw": 17.404533755313384,
+          "pitch": 10.016341471167847,
+          "quality": "თავის მიმართულების სუსტი შეფასება — მზერა გადაამოწმეთ",
+          "eyes": [
+            {
+              "side": "left",
+              "usable": true,
+              "reasons": [],
+              "origin": {
+                "x": 873.9125275611877,
+                "y": 725.1260216832161
+              },
+              "iris": {
+                "x": 875.1821494102478,
+                "y": 724.0625314712524
+              },
+              "width": 11.869390611612634,
+              "aperture": 3.6464506690966836,
+              "u": 0.09559177553645026,
+              "v": -0.011240738511416428,
+              "consistency": 0.044786000512605006
+            },
+            {
+              "side": "right",
+              "usable": true,
+              "reasons": [],
+              "origin": {
+                "x": 899.912861853838,
+                "y": 728.9387331008911
+              },
+              "iris": {
+                "x": 901.138445854187,
+                "y": 728.0980773866177
+              },
+              "width": 10.138512300015305,
+              "aperture": 3.7474496871117204,
+              "u": 0.10944617575138298,
+              "v": -0.023119720084476537,
+              "consistency": 0.04672393515611523
+            }
+          ],
+          "faceBox": {
+            "x": 849.4379113316536,
+            "y": 704.664939776063,
+            "width": 59.70087982714176,
+            "height": 68.6425157636404
+          },
+          "runs": 12,
+          "method": "თვალების დეტალური შემოწმება · არე 1.5× · შეყვანა 256 · სარკული"
+        },
+        {
+          "origin": {
+            "x": 1086.939414381981,
+            "y": 640.3451916873455
+          },
+          "target": {
+            "x": 907.6855582221426,
+            "y": 656.717578557561
+          },
+          "yaw": -68.5652031729152,
+          "pitch": -4.859541043770672,
+          "quality": "თავის მიმართულების სუსტი შეფასება — მზერა გადაამოწმეთ",
+          "eyes": [
+            {
+              "side": "left",
+              "usable": false,
+              "reasons": [
+                "ორიგინალში თვალი მცირეა (1.36 პქ < 8 პქ)",
+                "ირისი თვალის გეომეტრიას სცდება",
+                "ირისის რგოლის გეომეტრია არასანდოა",
+                "ირისის მდებარეობა არასტაბილურია (0.685 თვალის სიგანე)"
+              ],
+              "origin": {
+                "x": 1076.946614176035,
+                "y": 643.8382643163204
+              },
+              "iris": {
+                "x": 1075.3553817868233,
+                "y": 643.8733746409416
+              },
+              "width": 1.3628012770732087,
+              "aperture": 2.6564116545036325,
+              "u": -1.1060912127463944,
+              "v": -0.1793564765238832,
+              "consistency": 0.684766675453312
+            },
+            {
+              "side": "right",
+              "usable": false,
+              "reasons": [
+                "ორიგინალში თვალი მცირეა (6.04 პქ < 8 პქ)"
+              ],
+              "origin": {
+                "x": 1085.908976137638,
+                "y": 639.9152495861053
+              },
+              "iris": {
+                "x": 1084.7535145282745,
+                "y": 639.364074587822
+              },
+              "width": 6.043447185304626,
+              "aperture": 2.416745857565565,
+              "u": -0.1568908946235608,
+              "v": -0.023629716702657014,
+              "consistency": 0.09016653348597953
+            }
+          ],
+          "faceBox": {
+            "x": 1064.4970897436142,
+            "y": 620.8147881478071,
+            "width": 56.88194477558136,
+            "height": 64.56360717117786
+          },
+          "runs": 7,
+          "method": "თვალების დეტალური შემოწმება · არე 1.25× · შეყვანა 384 · სარკული"
+        }
+      ],
+      "actual": {
+        "x": 850.4,
+        "y": 619.346
+      },
+      "split": "development",
+      "dx": null,
+      "dy": null,
+      "error": null
+    },
+    {
+      "game": 4,
+      "algorithm": "Gaze-LLE individual",
+      "variant": "gazelle_dinov2_vitb14",
+      "player": "e0022699-8a76-42b0-a07a-ca3333492e9f",
+      "center": {
+        "x": 1072.5919350166155,
+        "y": 651.7117882830441
+      },
+      "inFrame": null,
+      "ms": 948.9677690000349,
+      "method": "gazelle_dinov2_vitb14",
+      "actual": {
+        "x": 850.4,
+        "y": 619.346
+      },
+      "split": "development",
+      "dx": 222.1919350166155,
+      "dy": 32.36578828304414,
+      "error": 224.53685719188894
+    },
+    {
+      "game": 4,
+      "algorithm": "Gaze-LLE individual",
+      "variant": "gazelle_dinov2_vitb14",
+      "player": "a9550e7a-1b60-43d3-8437-6b486f15a017",
+      "center": {
+        "x": 837.2169941776494,
+        "y": 735.4273284628518
+      },
+      "inFrame": null,
+      "ms": 948.9677690000349,
+      "method": "gazelle_dinov2_vitb14",
+      "actual": {
+        "x": 850.4,
+        "y": 619.346
+      },
+      "split": "development",
+      "dx": -13.183005822350538,
+      "dy": 116.08132846285184,
+      "error": 116.82750729264332
+    },
+    {
+      "game": 4,
+      "algorithm": "Gaze-LLE shared attention",
+      "variant": "gazelle_dinov2_vitb14",
+      "players": 2,
+      "faces": 2,
+      "heads": 2,
+      "center": {
+        "x": 978.5029643375287,
+        "y": 685.7318544356765
+      },
+      "alternatives": [
+        {
+          "x": 1137.5,
+          "y": 741.203125
+        },
+        {
+          "x": 1012.5,
+          "y": 841.140625
+        }
+      ],
+      "radius": 193.88364197358533,
+      "ms": 1170.6208530000004,
+      "method": "model",
+      "note": "Gaze-LLE · საერთო ყურადღების ჰიპოთეზა; ინდივიდუალური რუკები გადაამოწმეთ",
+      "actual": {
+        "x": 850.4,
+        "y": 619.346
+      },
+      "split": "development",
+      "dx": 128.10296433752876,
+      "dy": 66.38585443567649,
+      "error": 144.2825392804583
+    },
+    {
+      "game": 4,
+      "algorithm": "Gaze-LLE individual",
+      "variant": "gazelle_dinov2_vitb14_inout",
+      "player": "e0022699-8a76-42b0-a07a-ca3333492e9f",
+      "center": {
+        "x": 1072.651668330485,
+        "y": 630.0508415216193
+      },
+      "inFrame": 0.07522666454315186,
+      "ms": 978.4113410000259,
+      "method": "gazelle_dinov2_vitb14_inout",
+      "actual": {
+        "x": 850.4,
+        "y": 619.346
+      },
+      "split": "development",
+      "dx": 222.25166833048513,
+      "dy": 10.7048415216193,
+      "error": 222.50932049621417
+    },
+    {
+      "game": 4,
+      "algorithm": "Gaze-LLE individual",
+      "variant": "gazelle_dinov2_vitb14_inout",
+      "player": "a9550e7a-1b60-43d3-8437-6b486f15a017",
+      "center": {
+        "x": 907.5675151425653,
+        "y": 714.1150425579484
+      },
+      "inFrame": 0.10420241951942444,
+      "ms": 978.4113410000259,
+      "method": "gazelle_dinov2_vitb14_inout",
+      "actual": {
+        "x": 850.4,
+        "y": 619.346
+      },
+      "split": "development",
+      "dx": 57.16751514256532,
+      "dy": 94.76904255794841,
+      "error": 110.67653868334371
+    },
+    {
+      "game": 4,
+      "algorithm": "Gaze-LLE shared attention",
+      "variant": "gazelle_dinov2_vitb14_inout",
+      "players": 2,
+      "faces": 2,
+      "heads": 2,
+      "center": null,
+      "alternatives": [],
+      "radius": 0,
+      "ms": 1142.6625990000002,
+      "method": "model",
+      "note": "სცენაში მზერის ორი ვალიდური რუკა არ არის",
+      "actual": {
+        "x": 850.4,
+        "y": 619.346
+      },
+      "split": "development",
+      "dx": null,
+      "dy": null,
+      "error": null
+    },
+    {
+      "game": 5,
+      "algorithm": "refined-eye/browser-only",
+      "players": 2,
+      "faces": 2,
+      "validDirections": 0,
+      "eyeGazeDirections": 0,
+      "center": null,
+      "method": "head",
+      "reason": "outside",
+      "ms": 1376.5999999996275,
+      "observations": [
+        {
+          "origin": {
+            "x": 961.7501468658447,
+            "y": 789.1352224349976
+          },
+          "target": {
+            "x": 838.4163323601904,
+            "y": 658.029272152469
+          },
+          "yaw": -46.2839733262749,
+          "pitch": 37.53582782735818,
+          "quality": "თავის მიმართულების სუსტი შეფასება — მზერა გადაამოწმეთ",
+          "eyes": [
+            {
+              "side": "left",
+              "usable": false,
+              "reasons": [
+                "ორიგინალში თვალი მცირეა (2.53 პქ < 8 პქ)",
+                "ირისის მდებარეობა არასტაბილურია (0.315 თვალის სიგანე)"
+              ],
+              "origin": {
+                "x": 956.2239023447037,
+                "y": 785.9539746046066
+              },
+              "iris": {
+                "x": 956.1120545864105,
+                "y": 785.1369698047638
+              },
+              "width": 2.5324114968678795,
+              "aperture": 1.9979385900048574,
+              "u": -0.1906673579503156,
+              "v": -0.07643649792782324,
+              "consistency": 0.31533477204160537
+            },
+            {
+              "side": "right",
+              "usable": false,
+              "reasons": [
+                "ორიგინალში თვალი მცირეა (6.89 პქ < 8 პქ)"
+              ],
+              "origin": {
+                "x": 966.6882301568985,
+                "y": 791.9482455253601
+              },
+              "iris": {
+                "x": 967.0082101821899,
+                "y": 791.4232964515686
+              },
+              "width": 6.889628945152487,
+              "aperture": 1.889334321237872,
+              "u": 0.014824760140797614,
+              "v": 0.024680636487947855,
+              "consistency": 0.07728981869079982
+            }
+          ],
+          "faceBox": {
+            "x": 934.8200054168701,
+            "y": 776.8018026351929,
+            "width": 50.63210105895996,
+            "height": 44.42785358428955
+          },
+          "runs": 12,
+          "method": "თვალების დეტალური შემოწმება · არე 1.25× · შეყვანა 384"
+        },
+        {
+          "origin": {
+            "x": 769.117234736681,
+            "y": 673.5274332463741
+          },
+          "target": {
+            "x": 615.0239571865441,
+            "y": 580.4937736716993
+          },
+          "yaw": -37.83959492887286,
+          "pitch": 20.323198608280585,
+          "quality": "თავის მიმართულების სუსტი შეფასება — მზერა გადაამოწმეთ",
+          "eyes": [
+            {
+              "side": "left",
+              "usable": false,
+              "reasons": [
+                "ორიგინალში თვალი მცირეა (2.94 პქ < 8 პქ)",
+                "ირისის მდებარეობა არასტაბილურია (0.375 თვალის სიგანე)"
+              ],
+              "origin": {
+                "x": 766.1970991790295,
+                "y": 672.2236527204514
+              },
+              "iris": {
+                "x": 765.4591916799545,
+                "y": 671.4565185308456
+              },
+              "width": 2.9396334219069185,
+              "aperture": 1.8369896677561404,
+              "u": -0.3076345097697217,
+              "v": 0.08577793570032581,
+              "consistency": 0.37526106144162896
+            },
+            {
+              "side": "right",
+              "usable": false,
+              "reasons": [
+                "ორიგინალში თვალი მცირეა (5.79 პქ < 8 პქ)"
+              ],
+              "origin": {
+                "x": 775.8279194831848,
+                "y": 675.825705319643
+              },
+              "iris": {
+                "x": 776.0679521560669,
+                "y": 674.9030383825302
+              },
+              "width": 5.787193446491945,
+              "aperture": 2.358419529308915,
+              "u": -0.0009147011811817741,
+              "v": 0.034390928557801057,
+              "consistency": 0.09965274912077883
+            }
+          ],
+          "faceBox": {
+            "x": 752.3802856206894,
+            "y": 662.7162046432495,
+            "width": 38.03538131713867,
+            "height": 37.336623668670654
+          },
+          "runs": 11,
+          "method": "თვალების დეტალური შემოწმება · არე 1.25× · შეყვანა 384"
+        }
+      ],
+      "actual": {
+        "x": 660,
+        "y": 533
+      },
+      "split": "development",
+      "dx": null,
+      "dy": null,
+      "error": null
+    },
+    {
+      "game": 5,
+      "algorithm": "Gaze-LLE individual",
+      "variant": "gazelle_dinov2_vitb14",
+      "player": "e8997cd2-ebbe-4dce-942e-0cb464adf12e",
+      "center": {
+        "x": 682.6348855747017,
+        "y": 676.9448984914053
+      },
+      "inFrame": null,
+      "ms": 1059.4721279999817,
+      "method": "gazelle_dinov2_vitb14",
+      "actual": {
+        "x": 660,
+        "y": 533
+      },
+      "split": "development",
+      "dx": 22.634885574701684,
+      "dy": 143.9448984914053,
+      "error": 145.7136638983483
+    },
+    {
+      "game": 5,
+      "algorithm": "Gaze-LLE individual",
+      "variant": "gazelle_dinov2_vitb14",
+      "player": "2bb5f765-e736-42a6-af40-e8f431712b76",
+      "center": {
+        "x": 632.6463357244979,
+        "y": 647.8804531689781
+      },
+      "inFrame": null,
+      "ms": 1059.4721279999817,
+      "method": "gazelle_dinov2_vitb14",
+      "actual": {
+        "x": 660,
+        "y": 533
+      },
+      "split": "development",
+      "dx": -27.35366427550207,
+      "dy": 114.88045316897808,
+      "error": 118.09208893743323
+    },
+    {
+      "game": 5,
+      "algorithm": "Gaze-LLE shared attention",
+      "variant": "gazelle_dinov2_vitb14",
+      "players": 2,
+      "faces": 2,
+      "heads": 2,
+      "center": {
+        "x": 633.7819985760547,
+        "y": 648.3949334033392
+      },
+      "alternatives": [
+        {
+          "x": 787.5,
+          "y": 624.609375
+        },
+        {
+          "x": 737.5,
+          "y": 774.515625
+        }
+      ],
+      "radius": 892.007197826505,
+      "ms": 1248.4627359999995,
+      "method": "model",
+      "note": "Gaze-LLE · საერთო ყურადღების ჰიპოთეზა; ინდივიდუალური რუკები გადაამოწმეთ",
+      "actual": {
+        "x": 660,
+        "y": 533
+      },
+      "split": "development",
+      "dx": -26.21800142394534,
+      "dy": 115.39493340333922,
+      "error": 118.33585362782952
+    },
+    {
+      "game": 5,
+      "algorithm": "Gaze-LLE individual",
+      "variant": "gazelle_dinov2_vitb14_inout",
+      "player": "e8997cd2-ebbe-4dce-942e-0cb464adf12e",
+      "center": {
+        "x": 685.1427946524025,
+        "y": 678.5881920524348
+      },
+      "inFrame": 0.11709406971931458,
+      "ms": 957.5199239999961,
+      "method": "gazelle_dinov2_vitb14_inout",
+      "actual": {
+        "x": 660,
+        "y": 533
+      },
+      "split": "development",
+      "dx": 25.142794652402472,
+      "dy": 145.5881920524348,
+      "error": 147.743296930959
+    },
+    {
+      "game": 5,
+      "algorithm": "Gaze-LLE individual",
+      "variant": "gazelle_dinov2_vitb14_inout",
+      "player": "2bb5f765-e736-42a6-af40-e8f431712b76",
+      "center": {
+        "x": 682.3194285102677,
+        "y": 677.941793273998
+      },
+      "inFrame": 0.009502564556896687,
+      "ms": 957.5199239999961,
+      "method": "gazelle_dinov2_vitb14_inout",
+      "actual": {
+        "x": 660,
+        "y": 533
+      },
+      "split": "development",
+      "dx": 22.3194285102677,
+      "dy": 144.94179327399797,
+      "error": 146.6501971580922
+    },
+    {
+      "game": 5,
+      "algorithm": "Gaze-LLE shared attention",
+      "variant": "gazelle_dinov2_vitb14_inout",
+      "players": 2,
+      "faces": 2,
+      "heads": 2,
+      "center": null,
+      "alternatives": [],
+      "radius": 0,
+      "ms": 1117.9742079999996,
+      "method": "model",
+      "note": "სცენაში მზერის ორი ვალიდური რუკა არ არის",
+      "actual": {
+        "x": 660,
+        "y": 533
+      },
+      "split": "development",
+      "dx": null,
+      "dy": null,
+      "error": null
+    },
+    {
+      "game": 6,
+      "algorithm": "refined-eye/browser-only",
+      "players": 2,
+      "faces": 1,
+      "validDirections": 0,
+      "eyeGazeDirections": 0,
+      "center": null,
+      "method": "head",
+      "reason": "few",
+      "ms": 1099.7999999988824,
+      "observations": [
+        {
+          "origin": {
+            "x": 951.96558047086,
+            "y": 860.1985989660025
+          },
+          "target": {
+            "x": 806.4159045694627,
+            "y": 754.2963239904469
+          },
+          "yaw": -40.711143740168815,
+          "pitch": 25.387872988176596,
+          "quality": "თავის მიმართულების სუსტი შეფასება — მზერა გადაამოწმეთ",
+          "eyes": [
+            {
+              "side": "left",
+              "usable": false,
+              "reasons": [
+                "ორიგინალში თვალი მცირეა (2.97 პქ < 8 პქ)",
+                "ქუთუთოს გახსნა არასაკმარისია (1.03 პქ < 1.5 პქ)",
+                "ირისის მდებარეობა არასტაბილურია (0.176 თვალის სიგანე)"
+              ],
+              "origin": {
+                "x": 946.3455116897821,
+                "y": 860.0448365062475
+              },
+              "iris": {
+                "x": 945.3239849209785,
+                "y": 859.5492508709431
+              },
+              "width": 2.965305501882361,
+              "aperture": 1.0315057557343985,
+              "u": -0.3095447043891468,
+              "v": 0.010997266061156214,
+              "consistency": 0.17577520726888843
+            },
+            {
+              "side": "right",
+              "usable": false,
+              "reasons": [
+                "ორიგინალში თვალი მცირეა (6.36 პქ < 8 პქ)"
+              ],
+              "origin": {
+                "x": 957.5856492519379,
+                "y": 860.3523614257574
+              },
+              "iris": {
+                "x": 957.0979635715485,
+                "y": 859.5304442048073
+              },
+              "width": 6.364514784340781,
+              "aperture": 1.528519867013217,
+              "u": -0.09240625075885936,
+              "v": -0.022199767971813757,
+              "consistency": 0.04205976227226054
+            }
+          ],
+          "faceBox": {
+            "x": 937.0353889167309,
+            "y": 847.3520891070366,
+            "width": 37.251072496175766,
+            "height": 40.91829425096512
+          },
+          "runs": 12,
+          "method": "თვალების დეტალური შემოწმება · არე 1.5× · შეყვანა 256"
+        },
+        {
+          "origin": {
+            "name": "nose",
+            "x": 700.2170562744141,
+            "y": 845.6430302858353,
+            "visibility": 0.9941695928573608
+          },
+          "target": {
+            "x": 700.2170562744141,
+            "y": 845.6430302858353
+          },
+          "quality": "სხეული აღმოჩენილია; მზერა ხელით მონიშნეთ",
+          "eyes": null,
+          "faceBox": null,
+          "runs": null,
+          "method": null
+        }
+      ],
+      "actual": {
+        "x": 480,
+        "y": 586.3
+      },
+      "split": "held-out",
+      "dx": null,
+      "dy": null,
+      "error": null
+    },
+    {
+      "game": 6,
+      "algorithm": "Gaze-LLE individual",
+      "variant": "gazelle_dinov2_vitb14",
+      "player": "f5789378-47dc-4dc9-b705-4b6b5810a679",
+      "center": {
+        "x": 725.2954376327062,
+        "y": 846.9703553566609
+      },
+      "inFrame": null,
+      "ms": 959.5982319999621,
+      "method": "gazelle_dinov2_vitb14",
+      "actual": {
+        "x": 480,
+        "y": 586.3
+      },
+      "split": "held-out",
+      "dx": 245.29543763270624,
+      "dy": 260.67035535666093,
+      "error": 357.93698591398567
+    },
+    {
+      "game": 6,
+      "algorithm": "Gaze-LLE individual",
+      "variant": "gazelle_dinov2_vitb14",
+      "player": "37f30c1c-d9da-4d1b-af8e-1e4b762cf21f",
+      "center": {
+        "x": 1014.1852683280183,
+        "y": 854.0376265572298
+      },
+      "inFrame": null,
+      "ms": 959.5982319999621,
+      "method": "gazelle_dinov2_vitb14",
+      "actual": {
+        "x": 480,
+        "y": 586.3
+      },
+      "split": "held-out",
+      "dx": 534.1852683280183,
+      "dy": 267.7376265572299,
+      "error": 597.5260141392805
+    },
+    {
+      "game": 6,
+      "algorithm": "Gaze-LLE shared attention",
+      "variant": "gazelle_dinov2_vitb14",
+      "players": 2,
+      "faces": 1,
+      "heads": 2,
+      "center": {
+        "x": 872.2669510498574,
+        "y": 821.5692794095359
+      },
+      "alternatives": [
+        {
+          "x": 712.5,
+          "y": 841.140625
+        },
+        {
+          "x": 812.5,
+          "y": 1007.703125
+        }
+      ],
+      "radius": 903.9645964527234,
+      "ms": 1100.1118459999998,
+      "method": "model",
+      "note": "Gaze-LLE · საერთო ყურადღების ჰიპოთეზა; ინდივიდუალური რუკები გადაამოწმეთ",
+      "actual": {
+        "x": 480,
+        "y": 586.3
+      },
+      "split": "held-out",
+      "dx": 392.2669510498574,
+      "dy": 235.2692794095359,
+      "error": 457.4111877947822
+    },
+    {
+      "game": 6,
+      "algorithm": "Gaze-LLE individual",
+      "variant": "gazelle_dinov2_vitb14_inout",
+      "player": "f5789378-47dc-4dc9-b705-4b6b5810a679",
+      "center": {
+        "x": 685.8310349473245,
+        "y": 820.6567657994193
+      },
+      "inFrame": 0.1770157516002655,
+      "ms": 1034.6418530000392,
+      "method": "gazelle_dinov2_vitb14_inout",
+      "actual": {
+        "x": 480,
+        "y": 586.3
+      },
+      "split": "held-out",
+      "dx": 205.8310349473245,
+      "dy": 234.35676579941935,
+      "error": 311.9126618517604
+    },
+    {
+      "game": 6,
+      "algorithm": "Gaze-LLE individual",
+      "variant": "gazelle_dinov2_vitb14_inout",
+      "player": "37f30c1c-d9da-4d1b-af8e-1e4b762cf21f",
+      "center": {
+        "x": 960.1894851286255,
+        "y": 850.3110238634072
+      },
+      "inFrame": 0.0025041133631020784,
+      "ms": 1034.6418530000392,
+      "method": "gazelle_dinov2_vitb14_inout",
+      "actual": {
+        "x": 480,
+        "y": 586.3
+      },
+      "split": "held-out",
+      "dx": 480.1894851286255,
+      "dy": 264.0110238634072,
+      "error": 547.9815346793165
+    },
+    {
+      "game": 6,
+      "algorithm": "Gaze-LLE shared attention",
+      "variant": "gazelle_dinov2_vitb14_inout",
+      "players": 2,
+      "faces": 1,
+      "heads": 2,
+      "center": null,
+      "alternatives": [],
+      "radius": 0,
+      "ms": 1183.8062229999996,
+      "method": "model",
+      "note": "სცენაში მზერის ორი ვალიდური რუკა არ არის",
+      "actual": {
+        "x": 480,
+        "y": 586.3
+      },
+      "split": "held-out",
+      "dx": null,
+      "dy": null,
+      "error": null
+    }
+  ],
+  "screenshotBaseline": {
+    "game": 4,
+    "predicted": {
+      "x": 1039.81,
+      "y": 643.03
+    },
+    "actual": {
+      "x": 850.4,
+      "y": 619.346
+    },
+    "error": 190.88499143725255,
+    "source": "User screenshot; not reproduced model inference"
+  },
+  "game6": "Public original obtained after implementation freeze; evaluated as held-out, with no subsequent tuning."
+}
