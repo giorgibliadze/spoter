@@ -33,10 +33,10 @@ import { faceEstimate } from "@/lib/gaze-estimation";
 import type { Point, View } from "@/types";
 export default function Editor({
   onUpload,
-  onFile,
+  onFiles,
 }: {
   onUpload: () => void;
-  onFile: (file: File) => void;
+  onFiles: (files: File[]) => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null),
     container = useRef<HTMLDivElement>(null);
@@ -491,7 +491,8 @@ export default function Editor({
         onDrop={(e) => {
           e.preventDefault();
           setDragOver(false);
-          if (e.dataTransfer.files[0]) onFile(e.dataTransfer.files[0]);
+          if (e.dataTransfer.files.length)
+            onFiles(Array.from(e.dataTransfer.files));
         }}
       >
         <canvas

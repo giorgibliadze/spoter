@@ -8,6 +8,7 @@ import {
   Target,
   ArrowUpRight,
   ShieldCheck,
+  Database,
 } from "lucide-react";
 export default function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -28,6 +29,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             { href: "/", text: "ანალიზი", icon: Crosshair },
             { href: "/practice", text: "პრაქტიკა", icon: Target },
             { href: "/history", text: "ისტორია", icon: History },
+            { href: "/dataset", text: "სასწავლო მონაცემები", icon: Database },
             { href: "/settings", text: "პარამეტრები", icon: SlidersHorizontal },
           ].map((l) => (
             <Link

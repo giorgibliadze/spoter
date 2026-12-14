@@ -47,6 +47,7 @@ export type PracticeRecord = {
   dimensions: Size;
   predicted: Point;
   actual: Point;
+  actualSource?: "manual" | "html-reveal";
   error: number;
   normalizedError: number;
   dx: number;

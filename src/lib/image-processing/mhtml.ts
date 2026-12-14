@@ -44,32 +44,8 @@ export function decodePart(part: MimePart): Uint8Array {
   }
   return new TextEncoder().encode(part.body);
 }
-// Pure parser: no DOM, browsing context, script execution, or resource fetching.
-import { parse } from "parse5";
-type Node = {
-  attrs?: { name: string; value: string }[];
-  childNodes?: Node[];
-  tagName?: string;
-};
-export function imageReference(html: string): string | null {
-  const root = parse(html) as Node;
-  const attr = (n: Node, k: string) =>
-    n.attrs?.find((a) => a.name === k)?.value;
-  const reference = (n: Node): string | null =>
-    attr(n, "src") ??
-    /url\(\s*["']?([^\s"')]+)["']?\s*\)/i.exec(attr(n, "style") ?? "")?.[1] ??
-    n.childNodes?.map(reference).find(Boolean) ??
-    null;
-  const walk = (n: Node): string | null => {
-    if (
-      (attr(n, "class") ?? "").split(/\s+/).includes("game-image-plane") ||
-      attr(n, "id") === "game-image-plane"
-    )
-      return reference(n);
-    return n.childNodes?.map(walk).find(Boolean) ?? null;
-  };
-  return walk(root);
-}
+import { inspectReference } from "./reference";
+export { imageReference } from "./reference";
 function sameResource(location: string, reference: string, base: string) {
   try {
     return new URL(location, base).href === new URL(reference, base).href;
@@ -77,20 +53,26 @@ function sameResource(location: string, reference: string, base: string) {
     return location === reference;
   }
 }
-export function extractMhtml(raw: string): Blob {
+export function extractArchive(raw: string) {
   const parts = parseMime(raw);
   const html = parts.find((p) =>
     /^text\/html/i.test(p.headers["content-type"] ?? ""),
   );
   if (!html) throw new Error("არქივში HTML ვერ მოიძებნა.");
-  const ref = imageReference(new TextDecoder().decode(decodePart(html)));
+  const reference = inspectReference(
+    new TextDecoder().decode(decodePart(html)),
+  );
+  const ref = reference?.imageSource;
   if (!ref)
     throw new Error("game-image-plane ელემენტში ფოტოს ბმული ვერ მოიძებნა.");
   if (/^data:image\/(png|jpeg|webp);base64,/i.test(ref)) {
     const [head, data] = ref.split(",");
-    return new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], {
-      type: head.slice(5, head.indexOf(";")),
-    });
+    return {
+      blob: new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], {
+        type: head.slice(5, head.indexOf(";")),
+      }),
+      reference,
+    };
   }
   const base = html.headers["content-location"] ?? "https://archive.invalid/";
   const part = parts.find(
@@ -100,7 +82,14 @@ export function extractMhtml(raw: string): Blob {
         "cid:" + (p.headers["content-id"] ?? "").replace(/[<>]/g, "") === ref),
   );
   if (!part) throw new Error("ფოტოს შესაბამისი MIME რესურსი ვერ მოიძებნა.");
-  return new Blob([decodePart(part) as BlobPart], {
-    type: part.headers["content-type"].split(";")[0],
-  });
+  return {
+    blob: new Blob([decodePart(part) as BlobPart], {
+      type: part.headers["content-type"].split(";")[0],
+    }),
+    reference,
+  };
+}
+
+export function extractMhtml(raw: string): Blob {
+  return extractArchive(raw).blob;
 }

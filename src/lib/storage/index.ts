@@ -80,6 +80,8 @@ export function validateHistory(input: unknown): PracticeRecord[] {
       r.dimensions.height <= 0 ||
       !point(r.predicted) ||
       !point(r.actual) ||
+      (r.actualSource !== undefined &&
+        !["manual", "html-reveal"].includes(r.actualSource)) ||
       !point(r.rawPredicted) ||
       !point(r.biasApplied) ||
       !["calibration", "evaluation"].includes(r.split) ||

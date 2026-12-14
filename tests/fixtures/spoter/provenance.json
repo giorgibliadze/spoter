@@ -1,0 +1,14 @@
+{
+  "before": {
+    "attachment": "24d9fcb3-707d-49a0-aae2-ebeb2a614e63",
+    "sha256": "9225a18153bc03ca9e588130cf2aa999f292db75176d749bb29bcc20096aded3"
+  },
+  "revealed": {
+    "attachment": "c6d5c609-98e4-49e3-8086-1e1075513554",
+    "sha256": "11053d0e35fcf80f05013a4f2a4162645410656dbfdff2234cd715f8728a4f98"
+  },
+  "image": {
+    "source": "https://spoter.ge/assets/practice-game-4-CqH9KIBQ.webp",
+    "sha256": "31a704b978e0b9a51db0578c430ad353845062c170cdd69599aadd627370f814"
+  }
+}

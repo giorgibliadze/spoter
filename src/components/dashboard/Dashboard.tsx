@@ -18,10 +18,11 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import Link from "next/link";
+import { registerOriginal, ensureBlind } from "@/lib/dataset/blind";
 import { localizedError } from "@/utils/errors";
 import Editor from "@/components/editor/Editor";
 import { useApp } from "@/stores/useApp";
-import { importImage } from "@/lib/image-processing/import";
+import { importSource } from "@/lib/image-processing/import";
 import { changeAngle } from "@/lib/geometry";
 import { usePrediction } from "@/hooks/usePrediction";
 import { useResult } from "@/hooks/useResult";
@@ -44,16 +45,29 @@ export default function Dashboard() {
   useEffect(() => setReady(true), []);
   const { center, correction, outside } = useResult();
   usePrediction();
-  const load = useCallback(async (file: File) => {
+  const load = useCallback(async (files: File[]) => {
     const generation = ++visionGeneration.current;
     vision.current?.terminate();
     vision.current = null;
     setAnalyzing(false);
     setError("");
     try {
-      const image = await importImage(file);
-      if (generation === visionGeneration.current)
-        useApp.getState().setImage(image, file.name);
+      const { image, reference, name, blob } = await importSource(files);
+      if (generation === visionGeneration.current) {
+        useApp.getState().setImage(image, name, reference);
+        void registerOriginal(
+          blob,
+          name,
+          reference?.imageSource,
+          !!reference?.revealed,
+        )
+          .then((asset) => ensureBlind(asset))
+          .catch(() =>
+            setError(
+              "ორიგინალი ფოტო მონაცემთა საცავში ვერ შეინახა; რედაქტორი ხელმისაწვდომია.",
+            ),
+          );
+      }
     } catch (e) {
       setError(localizedError(e, "ფოტოს ჩატვირთვა ვერ მოხერხდა."));
     }
@@ -66,7 +80,7 @@ export default function Dashboard() {
       );
       if (f) {
         e.preventDefault();
-        void load(f);
+        void load([f]);
       }
     };
     document.addEventListener("paste", paste);
@@ -149,7 +163,7 @@ export default function Dashboard() {
             <Upload size={21} />
           </span>
           <strong>ატვირთეთ ფოტო</strong>
-          <span>JPG, PNG, WEBP, MHTML</span>
+          <span>JPG, PNG, WEBP, HTML, MHTML</span>
           <span className="upload-link">
             ფაილის არჩევა <Plus size={13} />
           </span>
@@ -158,14 +172,18 @@ export default function Dashboard() {
           disabled={!ready}
           ref={input}
           type="file"
+          multiple
           className="sr-only"
           aria-label="ფოტოს ატვირთვა"
-          accept=".jpg,.jpeg,.png,.webp,.mhtml,.mht,.html,.htm"
+          accept=".jpg,.jpeg,.png,.webp,.mhtml,.mht,.html,.htm,.txt"
           onChange={(e) => {
-            if (e.target.files?.[0]) void load(e.target.files[0]);
+            if (e.target.files?.length) void load(Array.from(e.target.files));
             e.target.value = "";
           }}
         />
+        <p className="tiny muted">
+          HTML-ისთვის ერთად აირჩიეთ დოკუმენტი და შესაბამისი ფოტო.
+        </p>
         <button
           className="primary analyze-button"
           disabled={!s.image || analyzing}
@@ -392,7 +410,7 @@ export default function Dashboard() {
         )}
         <Editor
           onUpload={() => input.current?.click()}
-          onFile={(f) => void load(f)}
+          onFiles={(files) => void load(files)}
         />
         <div className="below-editor">
           <Info size={15} />

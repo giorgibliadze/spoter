@@ -1,9 +1,11 @@
 "use client";
 import { create } from "zustand";
 import type { Player, Prediction, Settings, Size } from "@/types";
+import type { ReferenceSnapshot } from "@/lib/image-processing/reference";
 type State = {
   image: HTMLImageElement | null;
   imageName: string;
+  reference: ReferenceSnapshot | null;
   size: Size;
   players: Player[];
   past: Player[][];
@@ -21,7 +23,11 @@ type State = {
     prediction: boolean;
   };
   opacity: number;
-  setImage: (image: HTMLImageElement, name: string) => void;
+  setImage: (
+    image: HTMLImageElement,
+    name: string,
+    reference?: ReferenceSnapshot | null,
+  ) => void;
   edit: (players: Player[], checkpoint?: boolean) => void;
   checkpoint: () => void;
   undo: () => void;
@@ -40,6 +46,7 @@ export const colors = [
 export const useApp = create<State>((set, get) => ({
   image: null,
   imageName: "",
+  reference: null,
   size: { width: 0, height: 0 },
   players: [],
   past: [],
@@ -59,10 +66,11 @@ export const useApp = create<State>((set, get) => ({
   },
   layers: { rays: true, heatmap: true, landmarks: true, prediction: true },
   opacity: 1,
-  setImage: (image, imageName) =>
+  setImage: (image, imageName, reference = null) =>
     set({
       image,
       imageName,
+      reference,
       size: { width: image.naturalWidth, height: image.naturalHeight },
       players: [],
       past: [],

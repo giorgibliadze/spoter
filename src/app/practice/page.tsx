@@ -7,6 +7,7 @@ import { useResult } from "@/hooks/useResult";
 import { errorMetrics } from "@/lib/calibration";
 import { saveRecords } from "@/lib/storage";
 import { inside } from "@/lib/geometry";
+import { revealedCenter } from "@/lib/image-processing/reference";
 import type { PracticeRecord } from "@/types";
 export default function Practice() {
   const s = useApp(),
@@ -16,7 +17,11 @@ export default function Practice() {
     [split, setSplit] = useState<"evaluation" | "calibration">("evaluation"),
     [message, setMessage] = useState(""),
     [saved, setSaved] = useState(false),
-    [saving, setSaving] = useState(false);
+    [saving, setSaving] = useState(false),
+    [actualSource, setActualSource] = useState<"manual" | "html-reveal">(
+      "manual",
+    );
+  const revealed = s.reference ? revealedCenter(s.reference, s.size) : null;
   const actual = { x: Number(x), y: Number(y) };
   const preview =
     center && x.trim() && y.trim() && inside(actual, s.size)
@@ -34,6 +39,7 @@ export default function Practice() {
         rawPredicted: { ...raw },
         biasApplied: { ...correction },
         actual,
+        actualSource,
         split,
         ...preview,
         players: s.players
@@ -91,6 +97,29 @@ export default function Practice() {
                   {s.size.width} × {s.size.height} პქ
                 </small>
               </div>
+              {revealed && (
+                <div className="notice">
+                  <p>
+                    HTML შეიცავს გამჟღავნებული ცენტრის ფარდობით მდებარეობას. ის
+                    გამოიყენება მხოლოდ პრაქტიკის შესამოწმებლად და არ მონაწილეობს
+                    პროგნოზში.
+                  </p>
+                  <button
+                    className="outline"
+                    onClick={() => {
+                      setX(String(revealed.x));
+                      setY(String(revealed.y));
+                      setActualSource("html-reveal");
+                      setSaved(false);
+                    }}
+                  >
+                    HTML-ის რეალური ცენტრის გამოყენება
+                  </button>
+                  <p className="tiny muted">
+                    საიტის პროცენტული მნიშვნელობები შეიძლება დამრგვალებული იყოს.
+                  </p>
+                </div>
+              )}
               <div className="form-grid">
                 <label>
                   რეალური X
@@ -103,6 +132,7 @@ export default function Practice() {
                     value={x}
                     onChange={(e) => {
                       setX(e.target.value);
+                      setActualSource("manual");
                       setSaved(false);
                     }}
                     placeholder="0"
@@ -119,6 +149,7 @@ export default function Practice() {
                     value={y}
                     onChange={(e) => {
                       setY(e.target.value);
+                      setActualSource("manual");
                       setSaved(false);
                     }}
                     placeholder="0"

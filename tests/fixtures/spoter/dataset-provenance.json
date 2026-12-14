@@ -1,0 +1,18 @@
+{
+  "completed-five-pins": {
+    "attachment": "7e39803c-fb7c-4e7b-9be6-38918055d662",
+    "sha256": "4e105c33999052f7d4c534077148de38abdcca4dd0bf911dfa114fb961d3943d"
+  },
+  "panned-game5": {
+    "attachment": "2741593d-5fae-40bf-ba53-ea6011bd4063",
+    "sha256": "a4740abb2af32b8036d031a3cdba2e405f9f263afc42a21d1c4523ca41784158"
+  },
+  "completed-game5": {
+    "attachment": "87659139-0027-40ff-bfaf-df0e6afa5fe1",
+    "sha256": "a426ccc84faeb78ff989c5e68334174f843a7207ebafd5271ee10d015435d916"
+  },
+  "second-image": {
+    "source": "https://spoter.ge/assets/practice-game-5-GYdofYyZ.webp",
+    "sha256": "40241453c014aeaf6540b09a2a072b942838ac0001acc7fdeffe3499248a8e9a"
+  }
+}
