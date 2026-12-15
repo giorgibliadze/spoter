@@ -1,3 +1,4 @@
+import { bitmapForensics } from "~/prediction/spatial/forensics";
 import { describePrediction } from "~/prediction/result";
 import {
   analyzeBitmap,
@@ -72,6 +73,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         width: request.bitmap.width,
         height: request.bitmap.height,
       };
+      const forensics = bitmapForensics(request.bitmap);
       const players = await analyzeBitmap(request.bitmap, (status) =>
         send({ status }),
       );
@@ -87,13 +89,15 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       console.info("[SPOTER-AI] Head pose results", {
         valid: players.filter((p) => p.poseDirection).length,
       });
-      send({ status: "მზერისა და გადაკვეთის გამოთვლა…" });
+      send({ status: "სივრცითი მტკიცებულებების შეფასება…" });
       send({
         result: automaticPrediction(
           players,
           size,
           request.samples,
           request.robust,
+          forensics,
+          request.calibration,
         ),
       });
     } else if (request.type === "automatic")
@@ -103,6 +107,8 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           request.size,
           request.samples,
           request.robust,
+          request.forensics,
+          request.calibration,
         ),
       });
     else if (request.type === "predict")

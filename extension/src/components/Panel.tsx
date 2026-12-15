@@ -1,3 +1,4 @@
+import SpatialDiagnostics from "./SpatialDiagnostics";
 import LocalVlmSection from "~/local-vlm/LocalVlmSection";
 import { methodNames } from "~/prediction/result";
 import { useEffect, useRef, useState } from "react";
@@ -224,6 +225,10 @@ export default function Panel({
           />
           {state.settings.debug && (
             <div className="sl-muted">
+              <SpatialDiagnostics
+                prediction={state.prediction}
+                players={state.playersData}
+              />
               ლურჯი — თავი; მწვანე — კალიბრირებული მზერა / ირისი; ყვითელი —
               მოდელის ან ხელით მიმართულება; წითელი — ცენტრი.
               <br />

@@ -236,7 +236,8 @@ export class OverlayRenderer {
     }
     ctx.globalAlpha = 1;
     if (state.settings.debug)
-      for (const p of prediction?.alternatives ?? []) dot(p, "#facc15", 4);
+      for (const [i, p] of (prediction?.alternatives ?? []).entries())
+        dot(p, i === 0 ? "#ff8c00" : "#facc15", 4);
     if (state.pending) {
       dot(state.pending, "#10b981", 4);
       if (cursor) line(state.pending, cursor, "#10b981", 1.5);

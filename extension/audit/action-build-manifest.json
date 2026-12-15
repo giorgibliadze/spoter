@@ -1,0 +1,26 @@
+{
+  "extension/src/overlay/crosshair.ts": {
+    "sha256": "e6df0fff45e44b9af1f25eafa6d808afd429ff36999731b7be512320a79dd471",
+    "bytes": 5357
+  },
+  "extension/src/prediction/spatial/engine.ts": {
+    "sha256": "164503677580a3e06caf860c1b8cccae74a022733dd1d8cc318ef7192f7a2df4",
+    "bytes": 11124
+  },
+  "extension/src/prediction/spatial/PlayerActionAnalyzer.ts": {
+    "sha256": "adc3a4148e93bf799f504ce5c946bb4b69e53cdc3cef7df25958b6bafd990476",
+    "bytes": 5004
+  },
+  "extension/src/prediction/spatial/JumpPhaseEstimator.ts": {
+    "sha256": "56135173d9bf4ed83d4952936d9e89d8511fe65df313c99dbe2255bc85b471b8",
+    "bytes": 3227
+  },
+  "extension/src/prediction/spatial/BallProximityEstimator.ts": {
+    "sha256": "c4ca3ab8cdf9b3c6598700a6f08742012952e93cbedf8472dadb53477bdcabc4",
+    "bytes": 1971
+  },
+  "extension/sightlines-extension.zip": {
+    "sha256": "21e899ecdd553ef93b0722dc495db7266501c9755d7bd119ba1e38a9159c5779",
+    "bytes": 29646887
+  }
+}

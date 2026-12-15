@@ -1,0 +1,373 @@
+{
+  "date": "2026-12-15T22:58:21.951Z",
+  "split": "known regression photographs; NOT previously unseen validation",
+  "rows": [
+    {
+      "file": "practice-game-4-CqH9KIBQ.webp",
+      "players": 2,
+      "legacy": {
+        "x": 1006.8155578532587,
+        "y": 649.5101810228898
+      },
+      "predicted": {
+        "x": 1006.8155578532587,
+        "y": 649.5101810228898
+      },
+      "actual": {
+        "x": 850.4,
+        "y": 619.346
+      },
+      "legacyError": 159.29753468063402,
+      "legacyBest3": 159.29753468063402,
+      "newError": 159.29753468063402,
+      "best3": 8.62611249024989,
+      "selected": "legacy-attention",
+      "alternatives": [
+        {
+          "x": 1016.6666666666666,
+          "y": 499.6875
+        },
+        {
+          "x": 850,
+          "y": 610.7291666666666
+        }
+      ],
+      "forensics": 0,
+      "candidates": [
+        {
+          "method": "legacy-attention",
+          "point": {
+            "x": 1006.8155578532587,
+            "y": 649.5101810228898
+          },
+          "score": 0.9129188594205092,
+          "support": {
+            "attention": 0.9966502028028922,
+            "interaction": 0.8910376794374149
+          }
+        },
+        {
+          "method": "attention",
+          "point": {
+            "x": 1016.6666666666666,
+            "y": 655.1458333333334
+          },
+          "score": 0.9129188594205092,
+          "support": {
+            "attention": 0.9966502028028922,
+            "interaction": 0.8910376794374149
+          }
+        },
+        {
+          "method": "combined",
+          "point": {
+            "x": 1016.6666666666666,
+            "y": 655.1458333333334
+          },
+          "score": 0.9129188594205092,
+          "support": {
+            "attention": 0.9966502028028922,
+            "interaction": 0.8910376794374149
+          }
+        },
+        {
+          "method": "interaction",
+          "point": {
+            "x": 1016.6666666666666,
+            "y": 588.5208333333334
+          },
+          "score": 0.8716709667142271,
+          "support": {
+            "attention": 0.7329315841997526,
+            "interaction": 0.9079271794645567
+          }
+        },
+        {
+          "method": "combined",
+          "point": {
+            "x": 1016.6666666666666,
+            "y": 499.6875
+          },
+          "score": 0.7561077871460976,
+          "support": {
+            "attention": 0.48242189350313613,
+            "interaction": 0.8276290366056593
+          }
+        },
+        {
+          "method": "combined",
+          "point": {
+            "x": 850,
+            "y": 610.7291666666666
+          },
+          "score": 0.636343464712568,
+          "support": {
+            "attention": 0.5456224659320937,
+            "interaction": 0.660051223627843
+          }
+        }
+      ],
+      "familyReliability": {
+        "attention": 0.05774139469646009,
+        "interaction": 0.22095538496746583
+      }
+    },
+    {
+      "file": "practice-game-5-GYdofYyZ.webp",
+      "players": 2,
+      "legacy": {
+        "x": 102,
+        "y": 0
+      },
+      "predicted": {
+        "x": 750,
+        "y": 655.1458333333334
+      },
+      "actual": {
+        "x": 660,
+        "y": 533
+      },
+      "legacyError": 771.6560114455145,
+      "legacyBest3": 323.55679563254427,
+      "newError": 151.72212956814985,
+      "best3": 95.96729993206019,
+      "selected": "combined",
+      "alternatives": [
+        {
+          "x": 750,
+          "y": 766.1875
+        },
+        {
+          "x": 750,
+          "y": 499.6875
+        }
+      ],
+      "forensics": 0,
+      "candidates": [
+        {
+          "method": "combined",
+          "point": {
+            "x": 750,
+            "y": 655.1458333333334
+          },
+          "score": 0.8365197851312131,
+          "support": {
+            "attention": 0.963717014435296,
+            "interaction": 0.7687304449172452
+          }
+        },
+        {
+          "method": "interaction",
+          "point": {
+            "x": 750,
+            "y": 766.1875
+          },
+          "score": 0.6873277188214477,
+          "support": {
+            "attention": 0.30070596700170354,
+            "interaction": 0.8933764952894705
+          }
+        },
+        {
+          "method": "combined",
+          "point": {
+            "x": 750,
+            "y": 499.6875
+          },
+          "score": 0.5328281805966725,
+          "support": {
+            "attention": 0.7618472978425528,
+            "interaction": 0.4107732039322932
+          }
+        },
+        {
+          "method": "combined",
+          "point": {
+            "x": 916.6666666666666,
+            "y": 699.5625
+          },
+          "score": 0.5281162947029375,
+          "support": {
+            "attention": 0.46284940752319054,
+            "interaction": 0.5629000651037642
+          }
+        },
+        {
+          "method": "attention",
+          "point": {
+            "x": 83.33333333333333,
+            "y": 11.104166666666666
+          },
+          "score": 0.3440151204979497,
+          "support": {
+            "attention": 0.9895112870715286,
+            "interaction": 8.587750820347105e-8
+          }
+        },
+        {
+          "method": "legacy-attention",
+          "point": {
+            "x": 102,
+            "y": 0
+          },
+          "score": 0.3437145449179518,
+          "support": {
+            "attention": 0.9886465294676221,
+            "interaction": 1.8923030292583922e-7
+          }
+        }
+      ],
+      "familyReliability": {
+        "attention": 0.09874555241012346,
+        "interaction": 0.18528223807791006
+      }
+    },
+    {
+      "file": "practice-game-6-lQE4sAsp.webp",
+      "players": 2,
+      "legacy": {
+        "x": 0,
+        "y": 413
+      },
+      "predicted": {
+        "x": 916.6666666666666,
+        "y": 832.8125
+      },
+      "actual": {
+        "x": 480,
+        "y": 586.3
+      },
+      "legacyError": 510.3262583877102,
+      "legacyBest3": 228.44800283653169,
+      "newError": 501.4441049947918,
+      "best3": 324.4372245230963,
+      "selected": "combined",
+      "alternatives": [
+        {
+          "x": 883.3333333333334,
+          "y": 677.3541666666666
+        },
+        {
+          "x": 750,
+          "y": 766.1875
+        }
+      ],
+      "forensics": 0,
+      "candidates": [
+        {
+          "method": "combined",
+          "point": {
+            "x": 916.6666666666666,
+            "y": 832.8125
+          },
+          "score": 0.7765835468094536,
+          "support": {
+            "attention": 0.49975293037962326,
+            "interaction": 0.9634600466978297
+          }
+        },
+        {
+          "method": "interaction",
+          "point": {
+            "x": 950,
+            "y": 766.1875
+          },
+          "score": 0.6807852232781444,
+          "support": {
+            "attention": 0.20919280427497058,
+            "interaction": 0.9991370796362876
+          }
+        },
+        {
+          "method": "combined",
+          "point": {
+            "x": 883.3333333333334,
+            "y": 677.3541666666666
+          },
+          "score": 0.6571602194565006,
+          "support": {
+            "attention": 0.3553604698749249,
+            "interaction": 0.8608923123743697
+          }
+        },
+        {
+          "method": "combined",
+          "point": {
+            "x": 750,
+            "y": 766.1875
+          },
+          "score": 0.5351677089520216,
+          "support": {
+            "attention": 0.494410954641651,
+            "interaction": 0.5626808492634477
+          }
+        },
+        {
+          "method": "attention",
+          "point": {
+            "x": 16.666666666666668,
+            "y": 521.8958333333334
+          },
+          "score": 0.3789176659294127,
+          "support": {
+            "attention": 0.940228397694997,
+            "interaction": 8.16865053962878e-7
+          }
+        },
+        {
+          "method": "legacy-attention",
+          "point": {
+            "x": 0,
+            "y": 413
+          },
+          "score": 0.37490950416443763,
+          "support": {
+            "attention": 0.9302834042735244,
+            "interaction": 3.5603540528544085e-7
+          }
+        }
+      ],
+      "familyReliability": {
+        "attention": 0.1143735838004308,
+        "interaction": 0.169427989745497
+      }
+    }
+  ],
+  "legacy": {
+    "coverage": 1,
+    "failures": 0,
+    "mean": 480.4266015046196,
+    "median": 510.3262583877102,
+    "within25": 0,
+    "within50": 0,
+    "within100": 0
+  },
+  "legacyBest3": {
+    "coverage": 1,
+    "failures": 0,
+    "mean": 237.10077771656998,
+    "median": 228.44800283653169,
+    "within25": 0,
+    "within50": 0,
+    "within100": 0
+  },
+  "spatial": {
+    "coverage": 1,
+    "failures": 0,
+    "mean": 270.82125641452524,
+    "median": 159.29753468063402,
+    "within25": 0,
+    "within50": 0,
+    "within100": 0
+  },
+  "best3": {
+    "coverage": 1,
+    "failures": 0,
+    "mean": 143.01021231513548,
+    "median": 95.96729993206019,
+    "within25": 0.3333333333333333,
+    "within50": 0.3333333333333333,
+    "within100": 0.6666666666666666
+  },
+  "calibrationApplied": false
+}

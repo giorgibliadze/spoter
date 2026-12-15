@@ -1,0 +1,1307 @@
+{
+  "date": "2026-12-15T23:24:45.331Z",
+  "split": "known regression photographs; NOT previously unseen validation",
+  "rows": [
+    {
+      "file": "practice-game-4-CqH9KIBQ.webp",
+      "players": 2,
+      "legacy": {
+        "x": 1006.8155578532587,
+        "y": 649.5101810228898
+      },
+      "predicted": {
+        "x": 976.75,
+        "y": 684.5
+      },
+      "actual": {
+        "x": 850.4,
+        "y": 619.346
+      },
+      "legacyError": 159.29753468063402,
+      "previous": {
+        "center": {
+          "x": 1006.8155578532587,
+          "y": 649.5101810228898
+        },
+        "alternatives": [
+          {
+            "x": 1016.6666666666666,
+            "y": 499.6875
+          },
+          {
+            "x": 850,
+            "y": 610.7291666666666
+          }
+        ]
+      },
+      "previousError": 159.29753468063402,
+      "previousBest3": 8.62611249024989,
+      "search": {
+        "coarseStep": 8,
+        "refineStep": 2,
+        "localStep": 0.25,
+        "evaluations": 29890,
+        "durationMs": 154.19999999925494
+      },
+      "observed": [
+        {
+          "id": "1aac7c0e-168c-4b59-9e21-0f151162603f",
+          "quality": 0.6666666666666666,
+          "actions": [
+            "receiving",
+            "reaching-forward",
+            "observing",
+            "heading",
+            "unknown"
+          ],
+          "jump": {
+            "hypotheses": [
+              {
+                "state": "unknown",
+                "label": "ფაზა დაუდგენელია",
+                "support": 1,
+                "evidence": [
+                  "მიწასთან კონტაქტი და დროითი მოძრაობა არ დაკვირვებულა"
+                ],
+                "kind": "heuristic"
+              }
+            ],
+            "groundContact": "unobserved",
+            "quality": 0,
+            "reason": "მიწასთან კონტაქტი არ გაზომილა; ასვლა/დაშვება ერთი კადრით ვერ დასტურდება."
+          },
+          "proximity": {
+            "states": [
+              {
+                "state": "immediate",
+                "label": "კონტაქტთან შესაძლო სიახლოვე",
+                "support": 0.9999566393719547,
+                "evidence": [
+                  "მომზადების პოზა მანძილს არ ზომავს; ბურთი შესაძლოა ჯერ შორს იყოს"
+                ],
+                "kind": "heuristic"
+              },
+              {
+                "state": "close",
+                "label": "ახლო/საშუალო მანძილის ჰიპოთეზა",
+                "support": 0.5000216803140227,
+                "evidence": [
+                  "მომზადების პოზა მანძილს არ ზომავს; ბურთი შესაძლოა ჯერ შორს იყოს"
+                ],
+                "kind": "heuristic"
+              },
+              {
+                "state": "unknown",
+                "label": "სიახლოვე დაუდგენელია",
+                "support": 1,
+                "evidence": [
+                  "ბურთი წაშლილია; ფიზიკური მანძილი არ იზომება"
+                ],
+                "kind": "heuristic"
+              }
+            ],
+            "quality": 0.6666377595813031,
+            "ranges": [
+              {
+                "state": "immediate",
+                "min": 0,
+                "max": 1,
+                "unit": "body-scale"
+              },
+              {
+                "state": "close",
+                "min": 1,
+                "max": 3,
+                "unit": "body-scale"
+              },
+              {
+                "state": "medium",
+                "min": 3,
+                "max": 6,
+                "unit": "body-scale"
+              },
+              {
+                "state": "far",
+                "min": 6,
+                "max": null,
+                "unit": "body-scale"
+              }
+            ]
+          },
+          "role": [
+            {
+              "state": "receiver-or-challenger",
+              "label": "მიმღების/მეტოქის ჰიპოთეზა",
+              "support": 0.9999566393719547,
+              "evidence": [
+                "აქტიური მკლავის ან თავის მომზადება; გუნდი უცნობია"
+              ],
+              "kind": "heuristic"
+            },
+            {
+              "state": "unknown",
+              "label": "როლი დაუდგენელია",
+              "support": 1,
+              "evidence": [
+                "გუნდისა და დროითი კონტექსტის გარეშე ზუსტი როლი არ დგინდება"
+              ],
+              "kind": "heuristic"
+            }
+          ],
+          "influence": 1.3333044262479696
+        },
+        {
+          "id": "b7fb3e91-94d6-405c-af80-5a8bede51e1f",
+          "quality": 0.9166666666666666,
+          "actions": [
+            "observing",
+            "receiving",
+            "reaching-forward",
+            "leaning",
+            "preparing-jump",
+            "heading",
+            "unknown"
+          ],
+          "jump": {
+            "hypotheses": [
+              {
+                "state": "pre-jump",
+                "label": "ახტომისთვის შესაძლო მომზადება",
+                "support": 0.26719322104255816,
+                "evidence": [
+                  "მუხლის მოხრა; ჩაჯდომა ან დაშვებაც შესაძლებელია"
+                ],
+                "kind": "heuristic"
+              },
+              {
+                "state": "landing",
+                "label": "შესაძლო დაშვება",
+                "support": 0.26719322104255816,
+                "evidence": [
+                  "იგივე სტატიკური მოხრა; მოძრაობის მიმართულება უცნობია"
+                ],
+                "kind": "heuristic"
+              },
+              {
+                "state": "unknown",
+                "label": "ფაზა დაუდგენელია",
+                "support": 1,
+                "evidence": [
+                  "მიწასთან კონტაქტი და დროითი მოძრაობა არ დაკვირვებულა"
+                ],
+                "kind": "heuristic"
+              }
+            ],
+            "groundContact": "unobserved",
+            "quality": 0.22916666666666666,
+            "reason": "მიწასთან კონტაქტი არ გაზომილა; ასვლა/დაშვება ერთი კადრით ვერ დასტურდება."
+          },
+          "proximity": {
+            "states": [
+              {
+                "state": "immediate",
+                "label": "კონტაქტთან შესაძლო სიახლოვე",
+                "support": 0.5845509692037715,
+                "evidence": [
+                  "მომზადების პოზა მანძილს არ ზომავს; ბურთი შესაძლოა ჯერ შორს იყოს"
+                ],
+                "kind": "heuristic"
+              },
+              {
+                "state": "close",
+                "label": "ახლო/საშუალო მანძილის ჰიპოთეზა",
+                "support": 0.7077245153981142,
+                "evidence": [
+                  "მომზადების პოზა მანძილს არ ზომავს; ბურთი შესაძლოა ჯერ შორს იყოს"
+                ],
+                "kind": "heuristic"
+              },
+              {
+                "state": "unknown",
+                "label": "სიახლოვე დაუდგენელია",
+                "support": 1,
+                "evidence": [
+                  "ბურთი წაშლილია; ფიზიკური მანძილი არ იზომება"
+                ],
+                "kind": "heuristic"
+              }
+            ],
+            "quality": 0.5358383884367905,
+            "ranges": [
+              {
+                "state": "immediate",
+                "min": 0,
+                "max": 1,
+                "unit": "body-scale"
+              },
+              {
+                "state": "close",
+                "min": 1,
+                "max": 3,
+                "unit": "body-scale"
+              },
+              {
+                "state": "medium",
+                "min": 3,
+                "max": 6,
+                "unit": "body-scale"
+              },
+              {
+                "state": "far",
+                "min": 6,
+                "max": null,
+                "unit": "body-scale"
+              }
+            ]
+          },
+          "role": [
+            {
+              "state": "receiver-or-challenger",
+              "label": "მიმღების/მეტოქის ჰიპოთეზა",
+              "support": 0.5845509692037715,
+              "evidence": [
+                "აქტიური მკლავის ან თავის მომზადება; გუნდი უცნობია"
+              ],
+              "kind": "heuristic"
+            },
+            {
+              "state": "unknown",
+              "label": "როლი დაუდგენელია",
+              "support": 1,
+              "evidence": [
+                "გუნდისა და დროითი კონტექსტის გარეშე ზუსტი როლი არ დგინდება"
+              ],
+              "kind": "heuristic"
+            }
+          ],
+          "influence": 1.4525050551034573
+        }
+      ],
+      "legacyBest3": 159.29753468063402,
+      "newError": 142.15965044976724,
+      "best3": 61.629925490787336,
+      "selected": "combined",
+      "alternatives": [
+        {
+          "x": 809,
+          "y": 665
+        },
+        {
+          "x": 1191,
+          "y": 609
+        }
+      ],
+      "forensics": 0,
+      "candidates": [
+        {
+          "method": "combined",
+          "point": {
+            "x": 976.75,
+            "y": 684.5
+          },
+          "score": 0.9969925636770695,
+          "support": {
+            "attention": 0.9909710693770531,
+            "interaction": 0.9985662330059072
+          }
+        },
+        {
+          "method": "attention",
+          "point": {
+            "x": 983.3333333333334,
+            "y": 677.3541666666666
+          },
+          "score": 0.9962753463752497,
+          "support": {
+            "attention": 0.9948689523579712,
+            "interaction": 0.9966428961924515
+          }
+        },
+        {
+          "method": "interaction",
+          "point": {
+            "x": 983.3333333333334,
+            "y": 699.5625
+          },
+          "score": 0.9897682017583973,
+          "support": {
+            "attention": 0.9512844139047011,
+            "interaction": 0.9998256316230552
+          }
+        },
+        {
+          "method": "legacy-attention",
+          "point": {
+            "x": 1006.8155578532587,
+            "y": 649.5101810228898
+          },
+          "score": 0.9741002047688497,
+          "support": {
+            "attention": 0.9603432398985551,
+            "interaction": 0.9776954774031226
+          }
+        },
+        {
+          "method": "combined",
+          "point": {
+            "x": 809,
+            "y": 665
+          },
+          "score": 0.730320751764724,
+          "support": {
+            "attention": 0.37584310339938837,
+            "interaction": 0.8229606473118256
+          }
+        },
+        {
+          "method": "combined",
+          "point": {
+            "x": 1191,
+            "y": 609
+          },
+          "score": 0.7180760993760711,
+          "support": {
+            "attention": 0.6268771912559346,
+            "interaction": 0.7419102038992192
+          }
+        }
+      ],
+      "familyReliability": {
+        "attention": 0.05491909529032554,
+        "interaction": 0.21014263491875762
+      }
+    },
+    {
+      "file": "practice-game-5-GYdofYyZ.webp",
+      "players": 2,
+      "legacy": {
+        "x": 102,
+        "y": 0
+      },
+      "predicted": {
+        "x": 755,
+        "y": 674.5
+      },
+      "actual": {
+        "x": 660,
+        "y": 533
+      },
+      "legacyError": 771.6560114455145,
+      "previous": {
+        "center": {
+          "x": 750,
+          "y": 655.1458333333334
+        },
+        "alternatives": [
+          {
+            "x": 750,
+            "y": 766.1875
+          },
+          {
+            "x": 750,
+            "y": 499.6875
+          }
+        ]
+      },
+      "previousError": 151.72212956814985,
+      "previousBest3": 95.96729993206019,
+      "search": {
+        "coarseStep": 8,
+        "refineStep": 2,
+        "localStep": 0.25,
+        "evaluations": 29794,
+        "durationMs": 156.40000000223517
+      },
+      "observed": [
+        {
+          "id": "8543e2b5-06ea-43ca-80bd-a1562c21bc04",
+          "quality": 0.6666666666666666,
+          "actions": [
+            "receiving",
+            "reaching-up",
+            "heading",
+            "reaching-forward",
+            "unknown"
+          ],
+          "jump": {
+            "hypotheses": [
+              {
+                "state": "unknown",
+                "label": "ფაზა დაუდგენელია",
+                "support": 1,
+                "evidence": [
+                  "მიწასთან კონტაქტი და დროითი მოძრაობა არ დაკვირვებულა"
+                ],
+                "kind": "heuristic"
+              }
+            ],
+            "groundContact": "unobserved",
+            "quality": 0,
+            "reason": "მიწასთან კონტაქტი არ გაზომილა; ასვლა/დაშვება ერთი კადრით ვერ დასტურდება."
+          },
+          "proximity": {
+            "states": [
+              {
+                "state": "immediate",
+                "label": "კონტაქტთან შესაძლო სიახლოვე",
+                "support": 0.932223199213813,
+                "evidence": [
+                  "მომზადების პოზა მანძილს არ ზომავს; ბურთი შესაძლოა ჯერ შორს იყოს"
+                ],
+                "kind": "heuristic"
+              },
+              {
+                "state": "close",
+                "label": "ახლო/საშუალო მანძილის ჰიპოთეზა",
+                "support": 0.5338884003930935,
+                "evidence": [
+                  "მომზადების პოზა მანძილს არ ზომავს; ბურთი შესაძლოა ჯერ შორს იყოს"
+                ],
+                "kind": "heuristic"
+              },
+              {
+                "state": "unknown",
+                "label": "სიახლოვე დაუდგენელია",
+                "support": 1,
+                "evidence": [
+                  "ბურთი წაშლილია; ფიზიკური მანძილი არ იზომება"
+                ],
+                "kind": "heuristic"
+              }
+            ],
+            "quality": 0.6214821328092086,
+            "ranges": [
+              {
+                "state": "immediate",
+                "min": 0,
+                "max": 1,
+                "unit": "body-scale"
+              },
+              {
+                "state": "close",
+                "min": 1,
+                "max": 3,
+                "unit": "body-scale"
+              },
+              {
+                "state": "medium",
+                "min": 3,
+                "max": 6,
+                "unit": "body-scale"
+              },
+              {
+                "state": "far",
+                "min": 6,
+                "max": null,
+                "unit": "body-scale"
+              }
+            ]
+          },
+          "role": [
+            {
+              "state": "receiver-or-challenger",
+              "label": "მიმღების/მეტოქის ჰიპოთეზა",
+              "support": 0.932223199213813,
+              "evidence": [
+                "აქტიური მკლავის ან თავის მომზადება; გუნდი უცნობია"
+              ],
+              "kind": "heuristic"
+            },
+            {
+              "state": "unknown",
+              "label": "როლი დაუდგენელია",
+              "support": 1,
+              "evidence": [
+                "გუნდისა და დროითი კონტექსტის გარეშე ზუსტი როლი არ დგინდება"
+              ],
+              "kind": "heuristic"
+            }
+          ],
+          "influence": 1.2881487994758754
+        },
+        {
+          "id": "94f196eb-c742-4c15-b7d9-3cff74a4ede9",
+          "quality": 0.5,
+          "actions": [
+            "observing",
+            "reaching-forward",
+            "heading",
+            "receiving",
+            "unknown"
+          ],
+          "jump": {
+            "hypotheses": [
+              {
+                "state": "unknown",
+                "label": "ფაზა დაუდგენელია",
+                "support": 1,
+                "evidence": [
+                  "მიწასთან კონტაქტი და დროითი მოძრაობა არ დაკვირვებულა"
+                ],
+                "kind": "heuristic"
+              }
+            ],
+            "groundContact": "unobserved",
+            "quality": 0,
+            "reason": "მიწასთან კონტაქტი არ გაზომილა; ასვლა/დაშვება ერთი კადრით ვერ დასტურდება."
+          },
+          "proximity": {
+            "states": [
+              {
+                "state": "immediate",
+                "label": "კონტაქტთან შესაძლო სიახლოვე",
+                "support": 0.17769560764667788,
+                "evidence": [
+                  "მომზადების პოზა მანძილს არ ზომავს; ბურთი შესაძლოა ჯერ შორს იყოს"
+                ],
+                "kind": "heuristic"
+              },
+              {
+                "state": "close",
+                "label": "ახლო/საშუალო მანძილის ჰიპოთეზა",
+                "support": 0.9111521961766611,
+                "evidence": [
+                  "მომზადების პოზა მანძილს არ ზომავს; ბურთი შესაძლოა ჯერ შორს იყოს"
+                ],
+                "kind": "heuristic"
+              },
+              {
+                "state": "unknown",
+                "label": "სიახლოვე დაუდგენელია",
+                "support": 1,
+                "evidence": [
+                  "ბურთი წაშლილია; ფიზიკური მანძილი არ იზომება"
+                ],
+                "kind": "heuristic"
+              }
+            ],
+            "quality": 0.08884780382333894,
+            "ranges": [
+              {
+                "state": "immediate",
+                "min": 0,
+                "max": 1,
+                "unit": "body-scale"
+              },
+              {
+                "state": "close",
+                "min": 1,
+                "max": 3,
+                "unit": "body-scale"
+              },
+              {
+                "state": "medium",
+                "min": 3,
+                "max": 6,
+                "unit": "body-scale"
+              },
+              {
+                "state": "far",
+                "min": 6,
+                "max": null,
+                "unit": "body-scale"
+              }
+            ]
+          },
+          "role": [
+            {
+              "state": "receiver-or-challenger",
+              "label": "მიმღების/მეტოქის ჰიპოთეზა",
+              "support": 0.21841775353521492,
+              "evidence": [
+                "აქტიური მკლავის ან თავის მომზადება; გუნდი უცნობია"
+              ],
+              "kind": "heuristic"
+            },
+            {
+              "state": "unknown",
+              "label": "როლი დაუდგენელია",
+              "support": 1,
+              "evidence": [
+                "გუნდისა და დროითი კონტექსტის გარეშე ზუსტი როლი არ დგინდება"
+              ],
+              "kind": "heuristic"
+            }
+          ],
+          "influence": 0.6092088767676075
+        }
+      ],
+      "legacyBest3": 323.55679563254427,
+      "newError": 170.43253797324033,
+      "best3": 170.43253797324033,
+      "selected": "combined",
+      "alternatives": [
+        {
+          "x": 850,
+          "y": 721.7708333333334
+        },
+        {
+          "x": 847,
+          "y": 855
+        }
+      ],
+      "forensics": 0,
+      "candidates": [
+        {
+          "method": "combined",
+          "point": {
+            "x": 755,
+            "y": 674.5
+          },
+          "score": 0.905890091733193,
+          "support": {
+            "attention": 0.9420381611696473,
+            "interaction": 0.8878373450356738
+          }
+        },
+        {
+          "method": "interaction",
+          "point": {
+            "x": 850,
+            "y": 721.7708333333334
+          },
+          "score": 0.8883036374133829,
+          "support": {
+            "attention": 0.6673464917789544,
+            "interaction": 0.9986520859842627
+          }
+        },
+        {
+          "method": "combined",
+          "point": {
+            "x": 847,
+            "y": 855
+          },
+          "score": 0.6615243100147017,
+          "support": {
+            "attention": 0.0905073609007428,
+            "interaction": 0.9466965060144324
+          }
+        },
+        {
+          "method": "combined",
+          "point": {
+            "x": 974.75,
+            "y": 959
+          },
+          "score": 0.54792445720402,
+          "support": {
+            "attention": 0.0008509630437298217,
+            "interaction": 0.8211390263074682
+          }
+        },
+        {
+          "method": "legacy-attention",
+          "point": {
+            "x": 102,
+            "y": 0
+          },
+          "score": 0.32987265191361187,
+          "support": {
+            "attention": 0.990297792349962,
+            "interaction": 0.00004901378185094295
+          }
+        },
+        {
+          "method": "attention",
+          "point": {
+            "x": 116.66666666666667,
+            "y": 11.104166666666666
+          },
+          "score": 0.32986653014382883,
+          "support": {
+            "attention": 0.9902384819537449,
+            "interaction": 0.0000694550018810097
+          }
+        }
+      ],
+      "familyReliability": {
+        "attention": 0.09391841982204295,
+        "interaction": 0.18805833915322362
+      }
+    },
+    {
+      "file": "practice-game-6-lQE4sAsp.webp",
+      "players": 2,
+      "legacy": {
+        "x": 0,
+        "y": 413
+      },
+      "predicted": {
+        "x": 697.5,
+        "y": 845
+      },
+      "actual": {
+        "x": 480,
+        "y": 586.3
+      },
+      "legacyError": 510.3262583877102,
+      "previous": {
+        "center": {
+          "x": 916.6666666666666,
+          "y": 832.8125
+        },
+        "alternatives": [
+          {
+            "x": 883.3333333333334,
+            "y": 677.3541666666666
+          },
+          {
+            "x": 683.3333333333334,
+            "y": 832.8125
+          }
+        ]
+      },
+      "previousError": 501.4441049947918,
+      "previousBest3": 319.5510242523007,
+      "search": {
+        "coarseStep": 8,
+        "refineStep": 2,
+        "localStep": 0.25,
+        "evaluations": 29514,
+        "durationMs": 138
+      },
+      "observed": [
+        {
+          "id": "9e1432fe-b99b-4521-bbc3-4bf4db3c678a",
+          "quality": 0.4166666666666667,
+          "actions": [
+            "reaching-up",
+            "heading",
+            "receiving",
+            "reaching-forward",
+            "unknown"
+          ],
+          "jump": {
+            "hypotheses": [
+              {
+                "state": "unknown",
+                "label": "ფაზა დაუდგენელია",
+                "support": 1,
+                "evidence": [
+                  "მიწასთან კონტაქტი და დროითი მოძრაობა არ დაკვირვებულა"
+                ],
+                "kind": "heuristic"
+              }
+            ],
+            "groundContact": "unobserved",
+            "quality": 0,
+            "reason": "მიწასთან კონტაქტი არ გაზომილა; ასვლა/დაშვება ერთი კადრით ვერ დასტურდება."
+          },
+          "proximity": {
+            "states": [
+              {
+                "state": "immediate",
+                "label": "კონტაქტთან შესაძლო სიახლოვე",
+                "support": 0.1860634215307796,
+                "evidence": [
+                  "მომზადების პოზა მანძილს არ ზომავს; ბურთი შესაძლოა ჯერ შორს იყოს"
+                ],
+                "kind": "heuristic"
+              },
+              {
+                "state": "close",
+                "label": "ახლო/საშუალო მანძილის ჰიპოთეზა",
+                "support": 0.9069682892346103,
+                "evidence": [
+                  "მომზადების პოზა მანძილს არ ზომავს; ბურთი შესაძლოა ჯერ შორს იყოს"
+                ],
+                "kind": "heuristic"
+              },
+              {
+                "state": "unknown",
+                "label": "სიახლოვე დაუდგენელია",
+                "support": 1,
+                "evidence": [
+                  "ბურთი წაშლილია; ფიზიკური მანძილი არ იზომება"
+                ],
+                "kind": "heuristic"
+              }
+            ],
+            "quality": 0.07752642563782483,
+            "ranges": [
+              {
+                "state": "immediate",
+                "min": 0,
+                "max": 1,
+                "unit": "body-scale"
+              },
+              {
+                "state": "close",
+                "min": 1,
+                "max": 3,
+                "unit": "body-scale"
+              },
+              {
+                "state": "medium",
+                "min": 3,
+                "max": 6,
+                "unit": "body-scale"
+              },
+              {
+                "state": "far",
+                "min": 6,
+                "max": null,
+                "unit": "body-scale"
+              }
+            ]
+          },
+          "role": [
+            {
+              "state": "receiver-or-challenger",
+              "label": "მიმღების/მეტოქის ჰიპოთეზა",
+              "support": 0.1860634215307796,
+              "evidence": [
+                "აქტიური მკლავის ან თავის მომზადება; გუნდი უცნობია"
+              ],
+              "kind": "heuristic"
+            },
+            {
+              "state": "unknown",
+              "label": "როლი დაუდგენელია",
+              "support": 1,
+              "evidence": [
+                "გუნდისა და დროითი კონტექსტის გარეშე ზუსტი როლი არ დგინდება"
+              ],
+              "kind": "heuristic"
+            }
+          ],
+          "influence": 0.4941930923044915
+        },
+        {
+          "id": "3f0f7db3-5a49-446c-9ca8-cace12cd378f",
+          "quality": 0.6666666666666666,
+          "actions": [
+            "receiving",
+            "reaching-forward",
+            "observing",
+            "leaning",
+            "unknown"
+          ],
+          "jump": {
+            "hypotheses": [
+              {
+                "state": "unknown",
+                "label": "ფაზა დაუდგენელია",
+                "support": 1,
+                "evidence": [
+                  "მიწასთან კონტაქტი და დროითი მოძრაობა არ დაკვირვებულა"
+                ],
+                "kind": "heuristic"
+              }
+            ],
+            "groundContact": "unobserved",
+            "quality": 0,
+            "reason": "მიწასთან კონტაქტი არ გაზომილა; ასვლა/დაშვება ერთი კადრით ვერ დასტურდება."
+          },
+          "proximity": {
+            "states": [
+              {
+                "state": "immediate",
+                "label": "კონტაქტთან შესაძლო სიახლოვე",
+                "support": 0.9993146529382217,
+                "evidence": [
+                  "მომზადების პოზა მანძილს არ ზომავს; ბურთი შესაძლოა ჯერ შორს იყოს"
+                ],
+                "kind": "heuristic"
+              },
+              {
+                "state": "close",
+                "label": "ახლო/საშუალო მანძილის ჰიპოთეზა",
+                "support": 0.5003426735308891,
+                "evidence": [
+                  "მომზადების პოზა მანძილს არ ზომავს; ბურთი შესაძლოა ჯერ შორს იყოს"
+                ],
+                "kind": "heuristic"
+              },
+              {
+                "state": "unknown",
+                "label": "სიახლოვე დაუდგენელია",
+                "support": 1,
+                "evidence": [
+                  "ბურთი წაშლილია; ფიზიკური მანძილი არ იზომება"
+                ],
+                "kind": "heuristic"
+              }
+            ],
+            "quality": 0.6662097686254811,
+            "ranges": [
+              {
+                "state": "immediate",
+                "min": 0,
+                "max": 1,
+                "unit": "body-scale"
+              },
+              {
+                "state": "close",
+                "min": 1,
+                "max": 3,
+                "unit": "body-scale"
+              },
+              {
+                "state": "medium",
+                "min": 3,
+                "max": 6,
+                "unit": "body-scale"
+              },
+              {
+                "state": "far",
+                "min": 6,
+                "max": null,
+                "unit": "body-scale"
+              }
+            ]
+          },
+          "role": [
+            {
+              "state": "receiver-or-challenger",
+              "label": "მიმღების/მეტოქის ჰიპოთეზა",
+              "support": 0.9993146529382217,
+              "evidence": [
+                "აქტიური მკლავის ან თავის მომზადება; გუნდი უცნობია"
+              ],
+              "kind": "heuristic"
+            },
+            {
+              "state": "unknown",
+              "label": "როლი დაუდგენელია",
+              "support": 1,
+              "evidence": [
+                "გუნდისა და დროითი კონტექსტის გარეშე ზუსტი როლი არ დგინდება"
+              ],
+              "kind": "heuristic"
+            }
+          ],
+          "influence": 1.3328764352921478
+        }
+      ],
+      "legacyBest3": 228.44800283653169,
+      "newError": 337.98215929246913,
+      "best3": 337.98215929246913,
+      "selected": "combined",
+      "alternatives": [
+        {
+          "x": 816.6666666666666,
+          "y": 855.0208333333334
+        },
+        {
+          "x": 827,
+          "y": 988.25
+        }
+      ],
+      "forensics": 0,
+      "candidates": [
+        {
+          "method": "combined",
+          "point": {
+            "x": 697.5,
+            "y": 845
+          },
+          "score": 0.9294806119983461,
+          "support": {
+            "attention": 0.9555233827868473,
+            "interaction": 0.9104704633301154
+          }
+        },
+        {
+          "method": "interaction",
+          "point": {
+            "x": 816.6666666666666,
+            "y": 855.0208333333334
+          },
+          "score": 0.6304919458887224,
+          "support": {
+            "attention": 0.12468194465274587,
+            "interaction": 0.9997123871183978
+          }
+        },
+        {
+          "method": "combined",
+          "point": {
+            "x": 827,
+            "y": 988.25
+          },
+          "score": 0.5671638845860111,
+          "support": {
+            "attention": 0.021249594992747686,
+            "interaction": 0.9656588024102517
+          }
+        },
+        {
+          "method": "combined",
+          "point": {
+            "x": 473,
+            "y": 919
+          },
+          "score": 0.5622157569589095,
+          "support": {
+            "attention": 0.7095915810839315,
+            "interaction": 0.4546374831464829
+          }
+        },
+        {
+          "method": "attention",
+          "point": {
+            "x": 16.666666666666668,
+            "y": 655.1458333333334
+          },
+          "score": 0.4109848553764128,
+          "support": {
+            "attention": 0.9728871413569704,
+            "interaction": 0.0008193595365720616
+          }
+        },
+        {
+          "method": "legacy-attention",
+          "point": {
+            "x": 0,
+            "y": 413
+          },
+          "score": 0.3844975436538065,
+          "support": {
+            "attention": 0.9112089415537055,
+            "interaction": 0.000019944835881626093
+          }
+        }
+      ],
+      "familyReliability": {
+        "attention": 0.16506962979461662,
+        "interaction": 0.22613555569232266
+      }
+    }
+  ],
+  "legacy": {
+    "coverage": 1,
+    "failures": 0,
+    "mean": 480.4266015046196,
+    "median": 510.3262583877102,
+    "within25": 0,
+    "within50": 0,
+    "within100": 0
+  },
+  "legacyBest3": {
+    "coverage": 1,
+    "failures": 0,
+    "mean": 237.10077771656998,
+    "median": 228.44800283653169,
+    "within25": 0,
+    "within50": 0,
+    "within100": 0
+  },
+  "previousSpatial": {
+    "coverage": 1,
+    "failures": 0,
+    "mean": 270.82125641452524,
+    "median": 159.29753468063402,
+    "within25": 0,
+    "within50": 0,
+    "within100": 0
+  },
+  "previousBest3": {
+    "coverage": 1,
+    "failures": 0,
+    "mean": 141.38147889153694,
+    "median": 95.96729993206019,
+    "within25": 0.3333333333333333,
+    "within50": 0.3333333333333333,
+    "within100": 0.6666666666666666
+  },
+  "spatial": {
+    "coverage": 1,
+    "failures": 0,
+    "mean": 216.8581159051589,
+    "median": 170.43253797324033,
+    "within25": 0,
+    "within50": 0,
+    "within100": 0
+  },
+  "best3": {
+    "coverage": 1,
+    "failures": 0,
+    "mean": 190.01487425216558,
+    "median": 170.43253797324033,
+    "within25": 0,
+    "within50": 0,
+    "within100": 0.3333333333333333
+  },
+  "groupedFeedback": {
+    "images": 3,
+    "groups": {
+      "action:receiving": {
+        "images": 3,
+        "meanError": 216.8581159051589,
+        "meanDx": 146.28333333333333,
+        "meanDy": 155.11800000000002,
+        "bestCandidateError": 190.01487425216558
+      },
+      "action:reaching-forward": {
+        "images": 3,
+        "meanError": 216.8581159051589,
+        "meanDx": 146.28333333333333,
+        "meanDy": 155.11800000000002,
+        "bestCandidateError": 190.01487425216558
+      },
+      "action:observing": {
+        "images": 3,
+        "meanError": 216.8581159051589,
+        "meanDx": 146.28333333333333,
+        "meanDy": 155.11800000000002,
+        "bestCandidateError": 190.01487425216558
+      },
+      "action:heading": {
+        "images": 3,
+        "meanError": 216.8581159051589,
+        "meanDx": 146.28333333333333,
+        "meanDy": 155.11800000000002,
+        "bestCandidateError": 190.01487425216558
+      },
+      "action:unknown": {
+        "images": 3,
+        "meanError": 216.8581159051589,
+        "meanDx": 146.28333333333333,
+        "meanDy": 155.11800000000002,
+        "bestCandidateError": 190.01487425216558
+      },
+      "jump:unknown": {
+        "images": 3,
+        "meanError": 216.8581159051589,
+        "meanDx": 146.28333333333333,
+        "meanDy": 155.11800000000002,
+        "bestCandidateError": 190.01487425216558
+      },
+      "proximity:immediate": {
+        "images": 3,
+        "meanError": 216.8581159051589,
+        "meanDx": 146.28333333333333,
+        "meanDy": 155.11800000000002,
+        "bestCandidateError": 190.01487425216558
+      },
+      "proximity:close": {
+        "images": 3,
+        "meanError": 216.8581159051589,
+        "meanDx": 146.28333333333333,
+        "meanDy": 155.11800000000002,
+        "bestCandidateError": 190.01487425216558
+      },
+      "proximity:unknown": {
+        "images": 3,
+        "meanError": 216.8581159051589,
+        "meanDx": 146.28333333333333,
+        "meanDy": 155.11800000000002,
+        "bestCandidateError": 190.01487425216558
+      },
+      "action:leaning": {
+        "images": 2,
+        "meanError": 240.0709048711182,
+        "meanDx": 171.925,
+        "meanDy": 161.92700000000002,
+        "bestCandidateError": 199.80604239162824
+      },
+      "action:preparing-jump": {
+        "images": 1,
+        "meanError": 142.15965044976724,
+        "meanDx": 126.35000000000002,
+        "meanDy": 65.154,
+        "bestCandidateError": 61.629925490787336
+      },
+      "jump:pre-jump": {
+        "images": 1,
+        "meanError": 142.15965044976724,
+        "meanDx": 126.35000000000002,
+        "meanDy": 65.154,
+        "bestCandidateError": 61.629925490787336
+      },
+      "jump:landing": {
+        "images": 1,
+        "meanError": 142.15965044976724,
+        "meanDx": 126.35000000000002,
+        "meanDy": 65.154,
+        "bestCandidateError": 61.629925490787336
+      },
+      "method:final": {
+        "images": 3,
+        "meanError": 216.8581159051589,
+        "meanDx": 146.28333333333333,
+        "meanDy": 155.11800000000002,
+        "bestCandidateError": 216.8581159051589
+      },
+      "method:legacy": {
+        "images": 3,
+        "meanError": 480.4266015046196,
+        "meanDx": -293.8614807155804,
+        "meanDy": -225.37860632570337,
+        "bestCandidateError": 480.4266015046196
+      },
+      "method:previous": {
+        "images": 3,
+        "meanError": 270.82125641452524,
+        "meanDx": 227.69407483997512,
+        "meanDy": 132.94083811874108,
+        "bestCandidateError": 270.82125641452524
+      },
+      "method:alternative-1": {
+        "images": 3,
+        "meanError": 253.4080329918073,
+        "meanDx": 161.75555555555556,
+        "meanDy": 167.71522222222225,
+        "bestCandidateError": 253.4080329918073
+      },
+      "method:alternative-2": {
+        "images": 3,
+        "meanError": 414.7098649251498,
+        "meanDx": 291.53333333333336,
+        "meanDy": 237.86800000000002,
+        "bestCandidateError": 414.7098649251498
+      },
+      "method:combined": {
+        "images": 3,
+        "meanError": 216.8581159051589,
+        "meanDx": 146.28333333333333,
+        "meanDy": 155.11800000000002,
+        "bestCandidateError": 216.8581159051589
+      },
+      "method:attention": {
+        "images": 3,
+        "meanError": 455.61406953088425,
+        "meanDx": -291.24444444444447,
+        "meanDy": -131.68061111111112,
+        "bestCandidateError": 455.61406953088425
+      },
+      "method:interaction": {
+        "images": 3,
+        "meanError": 284.6183695445654,
+        "meanDx": 219.86666666666667,
+        "meanDy": 179.2360555555556,
+        "bestCandidateError": 284.6183695445654
+      },
+      "method:legacy-attention": {
+        "images": 3,
+        "meanError": 480.4266015046196,
+        "meanDx": -293.8614807155804,
+        "meanDy": -225.37860632570337,
+        "bestCandidateError": 480.4266015046196
+      },
+      "action:reaching-up": {
+        "images": 2,
+        "meanError": 254.20734863285475,
+        "meanDx": 156.25,
+        "meanDy": 200.10000000000002,
+        "bestCandidateError": 254.20734863285475
+      }
+    },
+    "meanDx": 146.28333333333333,
+    "meanDy": 155.11800000000002,
+    "nearFaces": 0.02057327566655714,
+    "nearIntersection": 0.31301253314558125,
+    "faceAttraction": -0.08922351494500963,
+    "gazeAttraction": 0.06312755424688792,
+    "directional": {
+      "left": 0,
+      "right": 3,
+      "high": 0,
+      "low": 3
+    },
+    "note": "Proximity to faces/intersection is descriptive, not proof of a bias. Current-photo answers are excluded from calibration."
+  },
+  "calibrationApplied": false
+}

@@ -1,3 +1,4 @@
+import { spatialPrediction } from "./spatial/engine";
 import { describePrediction } from "./result";
 import type { AnalysisResult, Player, Point, Prediction, Size } from "~/types";
 export type GazeMap = {
@@ -165,7 +166,9 @@ export function fuseGazeMaps(
     residual: 0,
     reason: center ? undefined : "few",
   };
-  if (!center && base.prediction.center)
+  const hasIndependentBody =
+    (base.prediction.spatial?.familyReliability.interaction ?? 0) > 0;
+  if (!center && base.prediction.center && hasIndependentBody)
     return {
       ...base,
       players,
@@ -174,7 +177,7 @@ export function fuseGazeMaps(
           ? "Gaze-LLE: ორი ვალიდური რუკა არ არის; შენარჩუნებულია მიმართულებებზე დაფუძნებული შეფასება."
           : "Gaze-LLE: საერთო ყურადღება არ დასტურდება; გამოყენებულია მიმართულებების მიახლოებითი შეფასება.",
     };
-  return {
+  const result: AnalysisResult = {
     ...base,
     players,
     detected: players,
@@ -188,6 +191,15 @@ export function fuseGazeMaps(
         ? "სცენაში მზერის ორი ვალიდური რუკა არ არის"
         : "მოთამაშეთა ყურადღების არეები არ ემთხვევა — ერთობლივი ცენტრი არ დასტურდება",
   };
+  if (base.players.some((p) => p.source === "manual" && p.enabled))
+    return { ...base, players };
+  if (!hasIndependentBody) return result;
+  return spatialPrediction(
+    result,
+    size,
+    base.prediction.spatial?.forensics,
+    base.prediction.spatial?.calibration,
+  );
 }
 export function headRequests(players: Player[], size: Size) {
   return players

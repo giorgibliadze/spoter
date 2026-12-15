@@ -2,6 +2,8 @@
 
 A Manifest V3 extension that runs on `https://spoter.ge/*` and `https://www.spoter.ge/*`. It finds the visible original game photograph, performs local MediaPipe inference, and draws source-coordinate predictions over the native photograph. The existing Next.js application remains available.
 
+Intersection-free action hypotheses, 8px/2px spatial search, local IndexedDB feedback and measured regressions are documented in [the Georgian action/spatial report](ACTION-SPATIAL-REPORT-ka.md). The primary crosshair is unchanged; the existing diagnostic section now shows calculated Georgian pose/action details. Improvements are experimental and benchmark results are mixed.
+
 ## Install the production build
 
 The build has already generated:

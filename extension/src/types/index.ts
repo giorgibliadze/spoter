@@ -10,6 +10,7 @@ export type PredictionResult = {
   x: number | null;
   y: number | null;
   method:
+    | "spatial"
     | "eye_gaze"
     | "head_pose"
     | "hybrid"
@@ -26,7 +27,10 @@ export type PredictionResult = {
   message: string;
   diagnostics: string[];
 };
-export type Prediction = BasePrediction & { result?: PredictionResult };
+export type Prediction = BasePrediction & {
+  result?: PredictionResult;
+  spatial?: import("~/prediction/spatial/types").SpatialResult;
+};
 export type FaceBox = { x: number; y: number; width: number; height: number };
 export type Player = BasePlayer & {
   directionDisabled?: boolean;
@@ -100,6 +104,7 @@ export type WorkerRequest =
     }
   | {
       type: "analyze";
+      calibration?: import("~/prediction/spatial/types").Calibration;
       id: number;
       bitmap: ImageBitmap;
       samples: number;
@@ -107,6 +112,8 @@ export type WorkerRequest =
     }
   | {
       type: "automatic";
+      forensics?: import("~/prediction/spatial/types").Forensics;
+      calibration?: import("~/prediction/spatial/types").Calibration;
       id: number;
       players: Player[];
       size: Size;

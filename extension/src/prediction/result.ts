@@ -6,6 +6,7 @@ import type {
   Size,
 } from "~/types";
 export const methodNames: Record<PredictionResult["method"], string> = {
+  spatial: "სივრცითი მტკიცებულებების შერწყმა",
   browser_vlm: "ბრაუზერის VLM",
   eye_gaze: "თვალის მზერა",
   head_pose: "თავის მიმართულება",

@@ -1,3 +1,10 @@
+import {
+  saveBlind,
+  recordReveal,
+  calibrationFor,
+  listFeedback,
+  feedbackSummary,
+} from "~/prediction/spatial/store";
 import { DEFAULT_SETTINGS, sanitizeSettings } from "~/utils/settings";
 import { isSiteUrl, rasterUrl } from "~/utils/security";
 import type { PracticeResult } from "~/types";
@@ -212,6 +219,32 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const key = String(sender.tab?.id) + ":original:" + String(message.id);
       gazeRequests.get(key)?.abort();
       return { ok: true };
+    }
+    if (message?.type === "SPATIAL_BLIND" && isSiteUrl(sender.url)) {
+      await saveBlind(message.snapshot);
+      return { ok: true };
+    }
+    if (message?.type === "SPATIAL_REVEAL" && isSiteUrl(sender.url)) {
+      const feedback = await recordReveal(
+        message.hash,
+        message.actual,
+        message.revealedAt,
+      );
+      return { ok: !!feedback };
+    }
+    if (message?.type === "SPATIAL_PROFILE" && isSiteUrl(sender.url)) {
+      return { ok: true, profile: await calibrationFor(String(message.hash)) };
+    }
+    if (
+      message?.type === "SPATIAL_REPORT" &&
+      (isSiteUrl(sender.url) ||
+        sender.url?.startsWith(chrome.runtime.getURL("")))
+    ) {
+      return {
+        ok: true,
+        records: await listFeedback(),
+        summary: await feedbackSummary(),
+      };
     }
     if (message?.type === "SETTINGS") {
       let result;

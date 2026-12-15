@@ -209,6 +209,16 @@ export async function analyzeBitmap(
           "knee-right": 26,
           "ankle-left": 27,
           "ankle-right": 28,
+          "heel-left": 29,
+          "heel-right": 30,
+          "foot-left": 31,
+          "foot-right": 32,
+          "pinky-left": 17,
+          "pinky-right": 18,
+          "index-left": 19,
+          "index-right": 20,
+          "thumb-left": 21,
+          "thumb-right": 22,
         };
         const landmarks = Object.entries(names)
           .map(([name, i]) => ({
@@ -217,7 +227,14 @@ export async function analyzeBitmap(
             y: points[i].y * bitmap.height,
             visibility: points[i].visibility,
           }))
-          .filter((p) => p.visibility > 0.5);
+          .filter(
+            (p) =>
+              p.visibility > 0.5 &&
+              p.x >= 0 &&
+              p.y >= 0 &&
+              p.x < bitmap.width &&
+              p.y < bitmap.height,
+          );
         const head = landmarks.find((p) => p.name === "nose");
         if (
           !head ||
@@ -393,7 +410,12 @@ export async function analyzeBitmap(
                 l.name.includes("wrist") ||
                 l.name.includes("elbow") ||
                 l.name.includes("knee") ||
-                l.name.includes("ankle"),
+                l.name.includes("ankle") ||
+                l.name.includes("heel") ||
+                l.name.includes("foot") ||
+                l.name.includes("index") ||
+                l.name.includes("pinky") ||
+                l.name.includes("thumb"),
             ),
           ],
         };

@@ -92,6 +92,8 @@ export class Controller {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private suppressed = false;
   private dirty = false;
+  private spatialProfile?: import("~/prediction/spatial/types").Calibration;
+  private blindWrite: Promise<unknown> = Promise.resolve();
   private predictionAt: string | null = null;
   private revealedAt: string | null = null;
   private reveal: HTMLElement | null = null;
@@ -312,6 +314,61 @@ export class Controller {
           ? " ნაჩვენებია წინა შეფასება; ახალი შედეგი ვერ დადასტურდა."
           : ""),
     });
+    if (
+      prediction.center &&
+      this.hash &&
+      !this.revealedAt &&
+      !(this.reveal && visible(this.reveal))
+    ) {
+      const at = new Date().toISOString();
+      const snapshot: import("~/prediction/spatial/types").BlindSnapshot = {
+        id: this.hash + ":" + at,
+        hash: this.hash,
+        manual: this.state.playersData.some(
+          (p) => p.source === "manual" && p.enabled,
+        ),
+        at,
+        size: { ...this.state.size },
+        final: { ...prediction.center },
+        alternatives: prediction.alternatives.map((p) => ({ ...p })),
+        spatial: prediction.spatial?.actionScene
+          ? {
+              ...prediction.spatial,
+              maps: prediction.spatial.maps.map((m) => ({ ...m, values: [] })),
+            }
+          : prediction.spatial,
+        players: this.state.playersData.map(
+          ({
+            id,
+            origin,
+            target,
+            landmarks,
+            yaw,
+            pitch,
+            roll,
+            gazeValid,
+            poseDirection,
+            modelAttention,
+          }) => ({
+            id,
+            origin,
+            target,
+            landmarks,
+            yaw,
+            pitch,
+            roll,
+            gazeValid,
+            poseDirection,
+            modelAttention,
+          }),
+        ),
+      };
+      this.blindWrite = this.blindWrite
+        .catch(() => {})
+        .then(() =>
+          chrome.runtime.sendMessage({ type: "SPATIAL_BLIND", snapshot }),
+        );
+    }
     this.renderer.render(
       this.image,
       this.frame,
@@ -499,6 +556,7 @@ export class Controller {
     this.frame = frame;
     this.current = "";
     this.hash = "";
+    this.spatialProfile = undefined;
     this.suppressed = false;
     this.dirty = false;
     this.predictionAt = null;
@@ -645,15 +703,28 @@ export class Controller {
       );
       if (generation !== this.generation) return;
       this.hash = original.hash;
+      this.spatialProfile = (
+        await chrome.runtime
+          .sendMessage({ type: "SPATIAL_PROFILE", hash: original.hash })
+          .catch(() => null)
+      )?.profile;
+      if (generation !== this.generation) return;
       let local: AnalysisResult;
       // This path never calls withGazeService or an external inference endpoint.
       const existing = this.state.playersData;
       if (existing.length)
-        local = automaticPrediction(
-          existing,
-          this.state.size,
-          this.state.settings.samples,
-          this.state.settings.robust,
+        local = requireAnalysisResult(
+          (
+            await this.bridge.request({
+              type: "automatic",
+              players: existing,
+              size: this.state.size,
+              samples: this.state.settings.samples,
+              robust: this.state.settings.robust,
+              forensics: this.state.prediction?.spatial?.forensics,
+              calibration: this.spatialProfile,
+            })
+          ).result,
         );
       else {
         const bitmap = await decodeRaster(original.blob);
@@ -662,6 +733,7 @@ export class Controller {
             await this.bridge.request(
               {
                 type: "analyze",
+                calibration: this.spatialProfile,
                 bitmap,
                 samples: this.state.settings.samples,
                 robust: this.state.settings.robust,
@@ -856,6 +928,12 @@ export class Controller {
       }
       if (generation !== this.generation) return;
       this.hash = original.hash;
+      this.spatialProfile = (
+        await chrome.runtime
+          .sendMessage({ type: "SPATIAL_PROFILE", hash: original.hash })
+          .catch(() => null)
+      )?.profile;
+      if (generation !== this.generation) return;
       const cached = this.cache.get(original.hash);
       let result: AnalysisResult;
       const progress = (stage: string) => {
@@ -876,6 +954,8 @@ export class Controller {
               {
                 type: "automatic",
                 players: cached.detected,
+                forensics: cached.prediction.spatial?.forensics,
+                calibration: this.spatialProfile,
                 size: this.state.size,
                 samples: this.state.settings.samples,
                 robust: this.state.settings.robust,
@@ -906,6 +986,7 @@ export class Controller {
             await this.bridge.request(
               {
                 type: "analyze",
+                calibration: this.spatialProfile,
                 bitmap,
                 samples: this.state.settings.samples,
                 robust: this.state.settings.robust,
@@ -1138,6 +1219,12 @@ export class Controller {
         result.players.map((p) => [p.id, { ...p }]),
       );
       this.hash = original.hash;
+      this.spatialProfile = (
+        await chrome.runtime
+          .sendMessage({ type: "SPATIAL_PROFILE", hash: original.hash })
+          .catch(() => null)
+      )?.profile;
+      if (generation !== this.generation) return;
       this.dirty = true;
       this.predictionAt = new Date().toISOString();
       result.prediction = describePrediction(
@@ -1206,20 +1293,28 @@ export class Controller {
       });
       this.diagnostics.log("Prediction result", result.prediction.result);
     };
-    apply(
-      automaticPrediction(
-        this.state.playersData,
-        this.state.size,
-        100,
-        settings.robust,
-      ),
-    );
-    if (this.state.playersData.length < 2) return;
+    if (
+      this.state.playersData.some((p) => p.source === "manual" && p.enabled) ||
+      !this.state.playersData.length
+    )
+      apply(
+        automaticPrediction(
+          this.state.playersData,
+          this.state.size,
+          100,
+          settings.robust,
+          this.state.prediction?.spatial?.forensics,
+          this.spatialProfile,
+        ),
+      );
+    if (!this.state.playersData.length) return;
     this.timer = setTimeout(() => {
       void this.bridge
         .request({
           type: "automatic",
           players: this.state.playersData,
+          forensics: this.state.prediction?.spatial?.forensics,
+          calibration: this.spatialProfile,
           size: this.state.size,
           samples: settings.samples,
           robust: settings.robust,
@@ -1476,6 +1571,33 @@ export class Controller {
     if (!this.frame || !this.image) return;
     if (this.reveal && !this.revealedAt && visible(this.reveal)) {
       this.revealedAt = new Date().toISOString();
+      const actual = actualCenter(
+        this.reveal,
+        this.state.size.width,
+        this.state.size.height,
+      );
+      const hash = this.hash,
+        revealedAt = this.revealedAt;
+      if (actual && hash) {
+        void this.blindWrite
+          .catch(() => {})
+          .then(() =>
+            chrome.runtime.sendMessage({
+              type: "SPATIAL_REVEAL",
+              hash,
+              actual,
+              revealedAt,
+            }),
+          )
+          .then((response) => {
+            if (!response?.ok)
+              this.diagnostics.log("Spatial feedback unavailable", {
+                reason: "No stored blind snapshot",
+              });
+          })
+          .catch((error) => this.diagnostics.error(error));
+      }
+
       if (
         this.state.prediction?.center &&
         this.predictionAt &&
