@@ -3,6 +3,8 @@ import { isSiteUrl } from "~/utils/security";
 let connected = false;
 let worker: Worker | null = null;
 let activeId = 0;
+let matchingWorker: Worker | null = null;
+let vlmWorker: Worker | null = null;
 window.addEventListener("message", async (event) => {
   if (
     connected ||
@@ -26,7 +28,13 @@ window.addEventListener("message", async (event) => {
     );
     worker.onmessage = (e: MessageEvent<WorkerResponse>) =>
       port.postMessage(e.data);
-    worker.onerror = () => {
+    worker.onerror = (event) => {
+      console.error(
+        "[SPOTER-AI] Worker initialization error",
+        event.message,
+        event.filename,
+        event.lineno,
+      );
       port.postMessage({
         error: "ადგილობრივი ანალიზის პროცესი ვერ ჩაიტვირთა.",
       });
@@ -38,10 +46,43 @@ window.addEventListener("message", async (event) => {
     if (e.data.type === "cancel") {
       worker?.terminate();
       worker = null;
+      matchingWorker?.terminate();
+      matchingWorker = null;
+      vlmWorker?.terminate();
+      vlmWorker = null;
       return;
     }
     try {
       activeId = e.data.id;
+      if (e.data.type === "local-vlm") {
+        vlmWorker ??= new Worker(
+          new URL("../workers/localVlm.worker.ts", import.meta.url),
+        );
+        vlmWorker.onmessage = (event) => port.postMessage(event.data);
+        vlmWorker.onerror = (event) => {
+          port.postMessage({
+            id: activeId,
+            error: `ადგილობრივი VLM პროცესი ვერ ჩაიტვირთა: ${event.message}`,
+          });
+          vlmWorker?.terminate();
+          vlmWorker = null;
+        };
+        vlmWorker.postMessage(e.data, [e.data.bitmap]);
+        return;
+      }
+      if (e.data.type === "matching") {
+        matchingWorker ??= new Worker(
+          new URL("../workers/imageMatching.worker.ts", import.meta.url),
+        );
+        matchingWorker.onmessage = (event) => port.postMessage(event.data);
+        matchingWorker.onerror = () =>
+          port.postMessage({
+            id: activeId,
+            error: "შედარების პროცესი ვერ შესრულდა",
+          });
+        matchingWorker.postMessage(e.data, [e.data.game, e.data.candidate]);
+        return;
+      }
       start();
       worker!.postMessage(e.data, "bitmap" in e.data ? [e.data.bitmap] : []);
     } catch {

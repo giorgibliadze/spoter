@@ -1,0 +1,73 @@
+{
+  "audit": {
+    "natural": {
+      "width": 1600,
+      "height": 1066
+    },
+    "image": {
+      "left": 24,
+      "top": 40,
+      "width": 1000,
+      "height": 666.25
+    },
+    "frame": {
+      "left": 24,
+      "top": 40,
+      "width": 1000,
+      "height": 666.25
+    },
+    "surface": {
+      "left": 24,
+      "top": 40,
+      "width": 1000,
+      "height": 666.25
+    },
+    "dot": {
+      "left": 651.2597045898438,
+      "top": 443.9438781738281,
+      "width": 4,
+      "height": 4
+    },
+    "svg": {
+      "left": 24,
+      "top": 40,
+      "width": 1000,
+      "height": 666.25
+    },
+    "styles": {
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "position": "fixed",
+      "zIndex": "2147483646",
+      "overflow": "hidden",
+      "transform": "none"
+    },
+    "dpr": 1,
+    "mask": "<mask id=\"target-controls\"><rect width=\"100%\" height=\"100%\" fill=\"white\"></rect></mask>",
+    "aimContainsImage": true,
+    "canvas": {
+      "left": 24,
+      "top": 40,
+      "width": 1000,
+      "height": 666.25
+    },
+    "svgMarkup": "<svg data-testid=\"prediction-crosshair\" aria-hidden=\"true\" viewBox=\"0 0 1000 666.25\" style=\"position: fixed; pointer-events: none; z-index: 2147483646; overflow: hidden; display: block; left: 24px; top: 40px; width: 1000px; height: 666.25px;\"><defs><filter id=\"target-glow\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\"><feGaussianBlur stdDeviation=\"1.2\"></feGaussianBlur></filter><mask id=\"target-controls\"><rect width=\"100%\" height=\"100%\" fill=\"white\"></rect></mask></defs><g mask=\"url(#target-controls)\"><g transform=\"translate(629.2597236582867 405.94386313930613)\" stroke-linecap=\"butt\"><g fill=\"none\" stroke=\"#ff0000\" stroke-width=\"4\" opacity=\".28\" filter=\"url(#target-glow)\"><path d=\"M -24 0 H -6 M 6 0 H 24 M 0 -24 V -6 M 0 6 V 24\"></path><circle r=\"15\"></circle></g><g fill=\"none\" stroke=\"#ffffff\" stroke-width=\"3\"><path d=\"M -24 0 H -6 M 6 0 H 24 M 0 -24 V -6 M 0 6 V 24\"></path><circle r=\"15\"></circle></g><g fill=\"none\" stroke=\"#ff0000\" stroke-width=\"2\"><path d=\"M -24 0 H -6 M 6 0 H 24 M 0 -24 V -6 M 0 6 V 24\"></path><circle r=\"15\"></circle></g><circle r=\"2.5\" fill=\"#ffffff\"></circle><circle data-testid=\"prediction-center-dot\" r=\"2\" fill=\"#ff0000\"></circle></g></g></svg>"
+  },
+  "prediction": {
+    "x": 1006.82,
+    "y": 649.51
+  },
+  "before": [
+    255,
+    0,
+    0,
+    255
+  ],
+  "hidden": [
+    103,
+    124,
+    152,
+    255
+  ]
+}

@@ -1,3 +1,4 @@
+import {launchExtensionContext} from "./launch";
 import { test, expect, chromium } from "@playwright/test";
 import { cp, mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -16,7 +17,7 @@ test("optional local Gaze-LLE uses real original pixels and head boxes, then ret
   // Test-only grant avoids automating Chrome's native optional-permission prompt.
   manifest.host_permissions.push("http://127.0.0.1/*");
   await writeFile(resolve(dist, "manifest.json"), JSON.stringify(manifest));
-  const context = await chromium.launchPersistentContext("", {
+  const context = await launchExtensionContext("", {
     channel: "chromium",
     headless: true,
     args: [`--disable-extensions-except=${dist}`, `--load-extension=${dist}`],
@@ -118,7 +119,10 @@ test("optional local Gaze-LLE uses real original pixels and head boxes, then ret
     await expect(host.getByTestId("sl-x")).toHaveText(originalX!);
     await expect(host.getByTestId("sl-y")).toHaveText(originalY!);
     await host.getByLabel("მოთამაშე 1 ჩართვა", { exact: true }).uncheck();
-    await expect(host.getByTestId("sl-x")).toHaveText("—");
+    await expect(host.getByTestId("sl-x")).toHaveText(originalX!);
+    await expect(host.getByTestId("prediction-outcome")).toContainText(
+      "წინა შეფასება",
+    );
     await host
       .getByRole("button", {
         name: "ავტომატური მნიშვნელობის აღდგენა",
@@ -140,10 +144,15 @@ test("optional local Gaze-LLE uses real original pixels and head boxes, then ret
         },
       });
     });
-    await expect(host.locator(".sl-stage")).toContainText("მხოლოდ თავის პოზა", {
-      timeout: 15000,
-    });
-    await expect(host.getByTestId("sl-x")).toHaveText("—");
+    await expect(host.getByTestId("prediction-outcome")).toHaveAttribute(
+      "data-status",
+      "approximate",
+      {
+        timeout: 15000,
+      },
+    );
+    await expect(host.getByTestId("sl-x")).not.toHaveText("—");
+    await expect(host.getByTestId("prediction-center-dot")).toBeVisible();
     expect(sent).toBe(1);
   } finally {
     await context.close();

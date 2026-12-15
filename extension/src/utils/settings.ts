@@ -3,9 +3,11 @@ export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
   debug: false,
   localGaze: false,
+  originalService: false,
   automatic: true,
   showPanel: true,
   showCenter: true,
+  showTarget: true,
   showRays: false,
   showLandmarks: false,
   showBody: false,
@@ -16,10 +18,10 @@ export const DEFAULT_SETTINGS: Settings = {
   samples: 5000,
   robust: true,
   dotSize: 4,
-  crosshairSize: 24,
-  ringSize: 18,
-  lineWidth: 1,
-  markerColor: "#ff334f",
+  crosshairSize: 48,
+  ringSize: 32,
+  lineWidth: 2,
+  markerColor: "#ff0000",
   outlineColor: "#ffffff",
   heatOpacity: 0.55,
   collapsed: false,
@@ -38,9 +40,11 @@ export function sanitizeSettings(raw: unknown): Settings {
     "enabled",
     "debug",
     "localGaze",
+    "originalService",
     "automatic",
     "showPanel",
     "showCenter",
+    "showTarget",
     "showRays",
     "showLandmarks",
     "showBody",
@@ -65,6 +69,9 @@ export function sanitizeSettings(raw: unknown): Settings {
   for (const key of ["markerColor", "outlineColor"] as const)
     if (typeof data[key] === "string" && /^#[0-9a-f]{6}$/i.test(data[key]))
       next[key] = data[key];
+  if (data.showTarget === undefined && data.crosshairSize === 24 && data.ringSize === 18 && data.lineWidth === 1 && data.markerColor === "#ff334f") {
+    next.crosshairSize = 48; next.ringSize = 32; next.lineWidth = 2; next.markerColor = "#ff0000";
+  }
   next.panelX =
     data.panelX === null
       ? null

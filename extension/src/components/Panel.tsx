@@ -1,7 +1,17 @@
+import LocalVlmSection from "~/local-vlm/LocalVlmSection";
+import { methodNames } from "~/prediction/result";
 import { useEffect, useRef, useState } from "react";
 import type { Settings, UiState, Player } from "~/types";
+import OriginalSection from "~/original-image/OriginalSection";
 import { Toggle, VisualSettings } from "./Controls";
 export type PanelActions = {
+  freeAnalyze: (
+    model: import("~/local-vlm/types").BrowserModel,
+    device: "auto" | "wasm",
+  ) => void;
+  cancelFree: () => void;
+  copyCoordinates: () => void;
+  copyDiagnostics: () => void;
   update: (patch: Partial<Settings>) => void;
   analyze: (force?: boolean) => void;
   clear: () => void;
@@ -115,18 +125,20 @@ export default function Panel({
           <div className="sl-actions">
             <button
               className="sl-primary"
-              disabled={!state.photo || state.busy}
+              disabled={state.busy}
               onClick={() => actions.analyze(false)}
             >
               AI ანალიზი
             </button>
-            <button
-              disabled={!state.photo || state.busy}
-              onClick={() => actions.analyze(true)}
-            >
+            <button disabled={state.busy} onClick={() => actions.analyze(true)}>
               ხელახალი ანალიზი
             </button>
           </div>
+          <LocalVlmSection
+            state={state}
+            analyze={actions.freeAnalyze}
+            cancel={actions.cancelFree}
+          />
           <div className="sl-stage" role="status">
             {state.busy && <i className="sl-spinner" />}
             {state.stage}
@@ -158,6 +170,39 @@ export default function Panel({
               ? `${state.size.width} × ${state.size.height} · ორიგინალი პიქსელები`
               : ""}
           </p>
+          {state.result && (
+            <p
+              className="sl-muted"
+              data-testid="prediction-outcome"
+              data-status={state.result.status}
+            >
+              გამოთვლის მეთოდი:{" "}
+              {
+                methodNames[
+                  (state.predictionStale
+                    ? state.prediction?.result
+                    : state.result
+                  )?.method ?? "none"
+                ]
+              }
+              <br />
+              {state.predictionStale
+                ? "წინა შეფასება — ახალი შედეგი ჯერ არ დადასტურებულა"
+                : state.result.status === "approximate"
+                  ? "მიახლოებითი პროგნოზი · სანდოობა: დაბალი"
+                  : state.result.status === "error"
+                    ? "ტექნიკური შეცდომა"
+                    : state.result.message}
+            </p>
+          )}
+          <div className="sl-actions">
+            <button disabled={!state.center} onClick={actions.copyCoordinates}>
+              კოორდინატების კოპირება
+            </button>
+            <button onClick={actions.copyDiagnostics}>
+              დიაგნოსტიკის კოპირება
+            </button>
+          </div>
           <label className="sl-label">
             მუშაობის რეჟიმი
             <select
@@ -211,11 +256,7 @@ export default function Panel({
               {state.prediction?.used.length ?? 0}
               <br />
               გამოთვლის მეთოდი:{" "}
-              {state.playersData.some((p) => p.source === "manual")
-                ? "ხელით მიმართულებები · წონიანი გადაკვეთა + მონტე კარლო"
-                : state.playersData.some((p) => p.modelAttention)
-                  ? "Gaze-LLE სცენის რუკების შერწყმა"
-                  : "თავის პოზის არეალი — ზუსტი ცენტრის გარეშე"}
+              {methodNames[state.prediction?.result?.method ?? "none"]}
               {state.playersData.map((p, i) => (
                 <p key={p.id}>
                   {i + 1}. {p.detectionMethod ?? "ხელით / სხეული"} · კუთხე{" "}
@@ -296,6 +337,11 @@ export default function Panel({
           <button disabled={!state.photo || state.busy} onClick={actions.face}>
             გამოტოვებული სახის მონიშვნა
           </button>
+          <Toggle
+            label="სამიზნის ჩვენება"
+            value={state.settings.showTarget}
+            onChange={(showTarget) => actions.update({ showTarget })}
+          />
           <Toggle
             label="ცენტრის ჩვენება"
             value={state.settings.showCenter}
@@ -462,6 +508,11 @@ export default function Panel({
               </div>
             ))}
           </details>
+          <OriginalSection
+            key={state.originalKey ?? ""}
+            state={state}
+            actions={actions}
+          />
           <VisualSettings settings={state.settings} update={actions.update} />
           <Toggle
             label="ვარჯიშის შედეგის შემოწმება"

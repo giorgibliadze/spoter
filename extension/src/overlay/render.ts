@@ -1,6 +1,7 @@
 import type { UiState, Point, PracticeResult } from "~/types";
 import { direction } from "@/lib/geometry";
 import { clippedRect, imageToViewport } from "./geometry";
+import { PredictionCrosshair } from "./crosshair";
 const skeleton = [
   ["shoulder-left", "shoulder-right"],
   ["shoulder-left", "elbow-left"],
@@ -16,13 +17,21 @@ const skeleton = [
   ["knee-right", "ankle-right"],
 ];
 export class OverlayRenderer {
+  private crosshair: PredictionCrosshair;
+  dispose() {
+    this.crosshair.dispose();
+  }
   private signature = "";
   private heatData: number[] | null = null;
   private heat: HTMLCanvasElement | null = null;
-  constructor(readonly canvas: HTMLCanvasElement) {
+  constructor(
+    readonly canvas: HTMLCanvasElement,
+    log?: (stage: string, data: unknown) => void,
+  ) {
     canvas.style.cssText =
       "position:fixed;pointer-events:none;z-index:2147483645;";
     canvas.setAttribute("aria-hidden", "true");
+    this.crosshair = new PredictionCrosshair(canvas, log);
   }
   invalidate() {
     this.signature = "";
@@ -34,6 +43,7 @@ export class OverlayRenderer {
     cursor: Point | null,
     comparison: PracticeResult | null,
   ) {
+    this.crosshair.render(image, frame, state);
     if (!state.settings.enabled || !image || !frame || !image.isConnected) {
       this.canvas.style.display = "none";
       return null;
@@ -252,27 +262,6 @@ export class OverlayRenderer {
         ctx.stroke();
         ctx.setLineDash([]);
       }
-      const half = state.settings.crosshairSize / 2;
-      ctx.beginPath();
-      ctx.moveTo(p.x - half, p.y);
-      ctx.lineTo(p.x + half, p.y);
-      ctx.moveTo(p.x, p.y - half);
-      ctx.lineTo(p.x, p.y + half);
-      ctx.strokeStyle = state.settings.markerColor;
-      ctx.lineWidth = state.settings.lineWidth;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, state.settings.ringSize / 2, 0, Math.PI * 2);
-      ctx.strokeStyle = state.settings.outlineColor;
-      ctx.lineWidth = state.settings.lineWidth;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, state.settings.dotSize / 2, 0, Math.PI * 2);
-      ctx.fillStyle = state.settings.markerColor;
-      ctx.fill();
-      ctx.strokeStyle = state.settings.outlineColor;
-      ctx.lineWidth = 0.75;
-      ctx.stroke();
       const label = `X ${prediction.center.x.toFixed(1)}   Y ${prediction.center.y.toFixed(1)}`;
       ctx.font = "11px monospace";
       const width = ctx.measureText(label).width + 12,

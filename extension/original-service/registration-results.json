@@ -1,0 +1,118 @@
+[
+  {
+    "name": "ORB identical",
+    "medianReprojectionError": 2.5421149729252077e-13,
+    "inliers": 5517
+  },
+  {
+    "name": "AKAZE identical",
+    "medianReprojectionError": 2.8421709430404007e-13,
+    "inliers": 1985
+  },
+  {
+    "name": "compressed",
+    "medianTransferError": 0.015748167100738245,
+    "maxTransferError": 0.018156194175598665,
+    "medianReprojectionError": 0.13651439942125568,
+    "inliers": 1599,
+    "ssim": 0.993648111820221
+  },
+  {
+    "name": "cropped",
+    "medianTransferError": 0.01782744000340702,
+    "maxTransferError": 0.027059002907252626,
+    "medianReprojectionError": 0.011352268335006716,
+    "inliers": 1000,
+    "ssim": 0.9995009303092957
+  },
+  {
+    "name": "identical",
+    "medianTransferError": 4.0990372275064023e-13,
+    "maxTransferError": 8.038873388460929e-13,
+    "medianReprojectionError": 4.8797563846276e-13,
+    "inliers": 1976,
+    "ssim": 1.0
+  },
+  {
+    "name": "mirrored",
+    "medianTransferError": 9.646648066153113e-13,
+    "maxTransferError": 1.2151735021707253e-12,
+    "medianReprojectionError": 4.8797563846276e-13,
+    "inliers": 1976,
+    "ssim": 1.0
+  },
+  {
+    "name": "synthetic difference circle/ellipse",
+    "regions": 2,
+    "note": "Shape/difference test; not a neural ball detection claim"
+  },
+  {
+    "name": "perspective/rotation",
+    "medianTransferError": 0.02981022607933627,
+    "maxTransferError": 0.03213939780782305,
+    "medianReprojectionError": 0.19837278742361092,
+    "inliers": 1276,
+    "ssim": 0.997158408164978
+  },
+  {
+    "name": "Game 4 transfer-only",
+    "error": 7.279509460923746e-13,
+    "note": "Ball remains absent in both images; not a ball-location prediction"
+  },
+  {
+    "name": "Game 5 transfer-only",
+    "error": 7.626344918775623e-13,
+    "note": "Ball remains absent in both images; not a ball-location prediction"
+  },
+  {
+    "name": "Game 6 transfer-only",
+    "error": 1.1593828079623528e-12,
+    "note": "Ball remains absent in both images; not a ball-location prediction"
+  },
+  {
+    "name": "real YOLOX on ball-removed Game 4",
+    "detections": 0,
+    "note": "No fabricated ball when detector returns none"
+  },
+  {
+    "name": "real YOLOX visible football",
+    "source": "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=900&q=85",
+    "detections": [
+      {
+        "candidateCenter": {
+          "x": 625.2411764860153,
+          "y": 153.58259618282318
+        },
+        "box": {
+          "x": 560.3798532485962,
+          "y": 92.73016691207886,
+          "width": 129.72264647483826,
+          "height": 121.70485854148865
+        },
+        "score": 0.9484305381774902,
+        "class": "sports ball",
+        "method": "YOLOX bounding-box center; no segmentation",
+        "confirmed": false
+      }
+    ],
+    "note": "Raw detector score is not calibrated accuracy"
+  },
+  {
+    "name": "opencv-basketball.png",
+    "detections": 0,
+    "note": "Known visible basketball, model miss recorded honestly"
+  },
+  {
+    "name": "wikimedia-basketball.png",
+    "detections": 0,
+    "note": "Known visible basketball, model miss recorded honestly"
+  },
+  {
+    "name": "resized",
+    "medianTransferError": 0.21520596838176612,
+    "maxTransferError": 0.21594965014913617,
+    "medianReprojectionError": 0.10718015365450825,
+    "inliers": 1325,
+    "ssim": 0.9945710897445679
+  }
+]

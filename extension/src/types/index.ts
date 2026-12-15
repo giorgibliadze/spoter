@@ -1,7 +1,35 @@
-import type { Player as BasePlayer, Prediction, Point, Size } from "@/types";
-export type { Prediction, Point, Size };
+import type {
+  Player as BasePlayer,
+  Prediction as BasePrediction,
+  Point,
+  Size,
+} from "@/types";
+export type { Point, Size };
+export type PredictionResult = {
+  status: "success" | "approximate" | "insufficient_data" | "error";
+  x: number | null;
+  y: number | null;
+  method:
+    | "eye_gaze"
+    | "head_pose"
+    | "hybrid"
+    | "heatmap"
+    | "manual"
+    | "browser_vlm"
+    | "none";
+  detectedPlayers: number;
+  detectedFaces: number;
+  validGazes: number;
+  validHeadPoses: number;
+  reliability: "high" | "medium" | "low" | "unknown";
+  processingTime: number;
+  message: string;
+  diagnostics: string[];
+};
+export type Prediction = BasePrediction & { result?: PredictionResult };
 export type FaceBox = { x: number; y: number; width: number; height: number };
 export type Player = BasePlayer & {
+  directionDisabled?: boolean;
   faceBox?: FaceBox;
   headBox?: FaceBox;
   detectionMethod?: string;
@@ -26,9 +54,11 @@ export type Settings = {
   enabled: boolean;
   debug: boolean;
   localGaze: boolean;
+  originalService: boolean;
   automatic: boolean;
   showPanel: boolean;
   showCenter: boolean;
+  showTarget: boolean;
   showRays: boolean;
   showLandmarks: boolean;
   showBody: boolean;
@@ -52,11 +82,13 @@ export type Settings = {
 export type AnalysisResult = {
   players: Player[];
   prediction: Prediction;
-  source: "gaze" | "head" | "model" | "insufficient";
+  source: "gaze" | "head" | "model" | "hybrid" | "manual" | "insufficient";
   serviceNote?: string;
   detected: Player[];
 };
 export type WorkerRequest =
+  | import("~/local-vlm/types").LocalVlmRequest
+  | import("~/original-image/types").MatchingRequest
   | {
       type: "recover";
       id: number;
@@ -94,6 +126,9 @@ export type WorkerResponse = {
   status?: string;
   result?: AnalysisResult;
   prediction?: Prediction;
+  vlm?: import("~/local-vlm/types").LocalVlmResult;
+  vlmProgress?: import("~/local-vlm/types").LocalVlmProgress;
+  matching?: import("~/original-image/types").MatchingResult;
   error?: string;
 };
 export type PracticeResult = {
@@ -126,6 +161,10 @@ export type PublicStatus = {
   practice: PracticeResult | null;
 };
 export type UiState = PublicStatus & {
+  vlm?: import("~/local-vlm/types").LocalVlmState;
+  originalKey?: string;
+  result?: PredictionResult | null;
+  predictionStale?: boolean;
   settings: Settings;
   size: Size;
   playersData: Player[];

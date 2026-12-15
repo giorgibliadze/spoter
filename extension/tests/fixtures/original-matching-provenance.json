@@ -1,0 +1,20 @@
+[
+  {
+    "file": "original-candidate-crop.png",
+    "source": "Controlled crop of supplied practice Game 4, x=200,y=150,width=1200,height=800",
+    "license": "User-supplied test fixture derivative",
+    "sha256": "e32bee65ced1c3b3af49de966ba0d62d7cdcaaab310b28f020ba04fdf9d6c404"
+  },
+  {
+    "file": "opencv-basketball.png",
+    "source": "https://raw.githubusercontent.com/opencv/opencv/master/samples/data/basketball1.png",
+    "license": "OpenCV sample; see upstream licensing",
+    "sha256": "ba06f6701f7260998b430c39b6557f775497e6ce7b1a74f0b7ea6af371bf54a6"
+  },
+  {
+    "file": "wikimedia-basketball.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Basketball.png",
+    "license": "Public domain, Reisio",
+    "sha256": "b985fee20621691df49282ccbea075256a0d0fa242b7f896a20da6443e949d1a"
+  }
+]

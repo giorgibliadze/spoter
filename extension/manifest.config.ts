@@ -6,8 +6,12 @@ export default defineManifest({
     "ფოტოს ადგილობრივი AI ანალიზი, მზერის ხაზები და ბურთის შესაძლო ცენტრის ზუსტი ნიშნული.",
   version: "1.0.0",
   minimum_chrome_version: "120",
-  permissions: ["storage"],
-  host_permissions: ["https://spoter.ge/*", "https://www.spoter.ge/*"],
+  permissions: ["storage", "unlimitedStorage"],
+  host_permissions: [
+    "https://spoter.ge/*",
+    "https://www.spoter.ge/*",
+    "https://huggingface.co/*",
+  ],
   optional_host_permissions: ["http://127.0.0.1/*"],
   background: { service_worker: "src/background/index.ts", type: "module" },
   action: {

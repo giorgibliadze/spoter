@@ -1,3 +1,4 @@
+import { describePrediction } from "./result";
 import type { AnalysisResult, Player, Point, Prediction, Size } from "~/types";
 export type GazeMap = {
   id: string;
@@ -164,11 +165,22 @@ export function fuseGazeMaps(
     residual: 0,
     reason: center ? undefined : "few",
   };
+  if (!center && base.prediction.center)
+    return {
+      ...base,
+      players,
+      serviceNote:
+        active.length < 2
+          ? "Gaze-LLE: ორი ვალიდური რუკა არ არის; შენარჩუნებულია მიმართულებებზე დაფუძნებული შეფასება."
+          : "Gaze-LLE: საერთო ყურადღება არ დასტურდება; გამოყენებულია მიმართულებების მიახლოებითი შეფასება.",
+    };
   return {
     ...base,
     players,
     detected: players,
-    prediction,
+    prediction: describePrediction(prediction, players, size, "heatmap", 0, [
+      "Neural scene attention; uncalibrated. No head/body double voting.",
+    ]),
     source: "model",
     serviceNote: center
       ? "Gaze-LLE · საერთო ყურადღების ჰიპოთეზა; ინდივიდუალური რუკები გადაამოწმეთ"

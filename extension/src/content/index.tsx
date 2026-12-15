@@ -22,15 +22,14 @@ if (!document.getElementById("sightlines-extension")) {
       <Panel state={state} anchor={anchor} actions={controller.actions} />,
     ),
   );
-  void controller
-    .start()
-    .catch(() =>
-      root.render(
-        <div className="sl-panel">
-          გაფართოება ვერ ჩაიტვირთა. განაახლეთ გვერდი.
-        </div>,
-      ),
+  void controller.start().catch((error) => {
+    console.error("[SPOTER-AI] Extension startup failed", error);
+    root.render(
+      <div className="sl-panel">
+        გაფართოება ვერ ჩაიტვირთა. განაახლეთ გვერდი.
+      </div>,
     );
+  });
   window.addEventListener(
     "pagehide",
     (event) => {

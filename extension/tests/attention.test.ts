@@ -122,13 +122,16 @@ it("weak contradictory observations cannot outweigh two agreeing rays", () => {
   expect(result.center?.y).toBeCloseTo(200, 1);
   expect(result.rejected).toContain("c");
 });
-it("does not turn a behind-ray intersection into a clipped boundary answer", () => {
+it("searches directional evidence when the exact intersection is outside and flags the boundary", () => {
   const a = ray("a", 960, 788, 850, 646),
     b = ray("b", 761, 678, 606, 587);
   a.uncertainty = b.uncertainty = 40;
   a.weight = b.weight = 0.18;
   const result = attentionPrediction([a, b], size, 100);
-  expect(result.center).toBeNull();
+  expect(result.center).not.toBeNull();
+  expect(result.center!.x).toBeGreaterThanOrEqual(0);
+  expect(angularSupport(a, result.center!)).toBeGreaterThan(Math.exp(-2));
+  expect(angularSupport(b, result.center!)).toBeGreaterThan(Math.exp(-2));
   expect(result.heatmap).toHaveLength(4096);
   expect(result.reason).toBe("outside");
 });

@@ -1,3 +1,4 @@
+import { describePrediction } from "~/prediction/result";
 import {
   analyzeBitmap,
   recoverFace,
@@ -21,7 +22,12 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         height: request.bitmap.height,
       };
       try {
-        const faces = await recoverFace(request.bitmap, request.region, "ხელით არჩეული სახე",true);
+        const faces = await recoverFace(
+          request.bitmap,
+          request.region,
+          "ხელით არჩეული სახე",
+          true,
+        );
         if (!faces.length)
           throw new Error(
             "არჩეულ არეში სახე ვერ გამოვლინდა. სცადეთ უფრო ფართო არე ან ხელით მზერის მიმართულება.",
@@ -69,7 +75,18 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       const players = await analyzeBitmap(request.bitmap, (status) =>
         send({ status }),
       );
-      console.info("Sightlines eye diagnostics",players.map(p=>({id:p.id,method:p.detectionMethod,runs:p.refinementRuns,eyes:p.eyes,rejection:p.rejectionReason})));
+      console.info("[SPOTER-AI] Face detection results", {
+        players: players.length,
+        faces: players.filter((p) => p.faceBox).length,
+      });
+      console.info("[SPOTER-AI] Eye gaze results", {
+        valid: players.filter((p) => p.gazeValid).length,
+        usableEyes: players.flatMap((p) => p.eyes ?? []).filter((e) => e.usable)
+          .length,
+      });
+      console.info("[SPOTER-AI] Head pose results", {
+        valid: players.filter((p) => p.poseDirection).length,
+      });
       send({ status: "მზერისა და გადაკვეთის გამოთვლა…" });
       send({
         result: automaticPrediction(
@@ -90,20 +107,25 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       });
     else if (request.type === "predict")
       send({
-        prediction: predict(
+        prediction: describePrediction(
+          predict(
+            request.players,
+            request.size,
+            request.samples,
+            request.robust,
+          ),
           request.players,
           request.size,
-          request.samples,
-          request.robust,
+          "manual",
         ),
       });
   } catch (error) {
-    console.error("Sightlines local inference:", error);
+    console.error("[SPOTER-AI] Local inference error", error);
     send({
       error:
         error instanceof Error && /[\u10a0-\u10ff]/.test(error.message)
           ? error.message
-          : "მოდელები ვერ ჩაიტვირთა ან ფოტოს ანალიზი ვერ შესრულდა. ხელით კორექცია ხელმისაწვდომია.",
+          : `მოდელები ვერ ჩაიტვირთა ან ფოტოს ანალიზი ვერ შესრულდა: ${error instanceof Error ? error.message : String(error)}. ხელით კორექცია ხელმისაწვდომია.`,
     });
   }
 };

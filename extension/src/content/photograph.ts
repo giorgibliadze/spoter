@@ -1,3 +1,4 @@
+import { withTimeout } from "~/utils/diagnostics";
 import { clippedRect } from "~/overlay/geometry";
 export function activePhotograph(): {
   image: HTMLImageElement;
@@ -83,7 +84,9 @@ export async function raster(
   const url = image.currentSrc || image.src;
   let blob: Blob;
   if (url.startsWith("data:") || url.startsWith("blob:")) {
-    blob = await (await fetch(url)).blob();
+    blob = await (
+      await fetch(url, { signal: AbortSignal.timeout(20000) })
+    ).blob();
   } else {
     const response = await chrome.runtime.sendMessage({ type: "RASTER", url });
     if (!response?.ok || !Array.isArray(response.bytes))
@@ -109,4 +112,19 @@ export async function raster(
     (b) => b.toString(16).padStart(2, "0"),
   ).join("");
   return { blob, hash };
+}
+
+/** Bounds both automatic and manually selected-face decoding, closing late bitmaps. */
+export function decodeRaster(blob: Blob): Promise<ImageBitmap> {
+  let expired = false;
+  const decoding = createImageBitmap(blob).then((bitmap) => {
+    if (expired) {
+      bitmap.close();
+      throw new Error("ფოტოს გაშიფვრის დრო ამოიწურა.");
+    }
+    return bitmap;
+  });
+  return withTimeout(decoding, 10000, "ფოტოს გაშიფვრის დრო ამოიწურა.", () => {
+    expired = true;
+  });
 }

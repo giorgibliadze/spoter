@@ -70,11 +70,29 @@ describe("viewport overlay coordinates", () => {
   });
 });
 describe("persisted configuration", () => {
-  it("defaults to automatic mode and precise 4px dot / 24px crosshair", () => {
+  it("defaults to automatic mode and precise 4px dot / 48px crosshair", () => {
     expect(DEFAULT_SETTINGS.mode).toBe("automatic");
     expect(DEFAULT_SETTINGS.automatic).toBe(true);
     expect(DEFAULT_SETTINGS.dotSize).toBe(4);
-    expect(DEFAULT_SETTINGS.crosshairSize).toBe(24);
+    expect(DEFAULT_SETTINGS.crosshairSize).toBe(48);
+    expect(DEFAULT_SETTINGS.showTarget).toBe(true);
+    expect(DEFAULT_SETTINGS.ringSize).toBe(32);
+    expect(DEFAULT_SETTINGS.lineWidth).toBe(2);
+  });
+  it("migrates the legacy default glyph and preserves customized visuals", () => {
+    const legacy = sanitizeSettings({
+      crosshairSize: 24,
+      ringSize: 18,
+      lineWidth: 1,
+      markerColor: "#ff334f",
+    });
+    expect(legacy.crosshairSize).toBe(48);
+    expect(legacy.markerColor).toBe("#ff0000");
+    expect(
+      sanitizeSettings({ crosshairSize: 60, markerColor: "#abcdef" })
+        .crosshairSize,
+    ).toBe(60);
+    expect(sanitizeSettings({ showTarget: false }).showTarget).toBe(false);
   });
   it("sanitizes invalid values, unsafe colors and unknown modes", () => {
     const s = sanitizeSettings({
@@ -87,7 +105,7 @@ describe("persisted configuration", () => {
     });
     expect(s.samples).toBe(5000);
     expect(s.dotSize).toBe(16);
-    expect(s.markerColor).toBe("#ff334f");
+    expect(s.markerColor).toBe("#ff0000");
     expect(s.mode).toBe("automatic");
     expect(s.enabled).toBe(false);
     expect(s.panelX).toBeNull();
@@ -126,7 +144,7 @@ describe("reused original prediction engine", () => {
       automaticPrediction([p], size, 1000, true).prediction.center,
     ).toBeNull();
   });
-  it("keeps head-only attention as a region without a precise center", () => {
+  it("returns supported head-only attention as an approximate low-reliability center", () => {
     const left = ray("a", 200, 800, 400, 600),
       right = ray("b", 1400, 800, 1200, 600);
     for (const p of [left, right]) {
@@ -139,7 +157,8 @@ describe("reused original prediction engine", () => {
     right.yaw = -45;
     const result = automaticPrediction([left, right], size, 1000, true);
     expect(result.source).toBe("head");
-    expect(result.prediction.center).toBeNull();
+    expect(result.prediction.center).toEqual({ x: 800, y: 200 });
+    expect(result.prediction.result?.status).toBe("approximate");
     expect(result.prediction.heatmap).toHaveLength(4096);
     expect(result.prediction.reliability).toBe("low");
   });
@@ -148,10 +167,11 @@ describe("installable MV3 build", () => {
   it("has the intended hosts, a real popup and no remote executable CSP sources", () => {
     const manifest = JSON.parse(readFileSync("dist/manifest.json", "utf8"));
     expect(manifest.manifest_version).toBe(3);
-    expect(manifest.permissions).toEqual(["storage"]);
+    expect(manifest.permissions).toEqual(["storage", "unlimitedStorage"]);
     expect(manifest.host_permissions).toEqual([
       "https://spoter.ge/*",
       "https://www.spoter.ge/*",
+      "https://huggingface.co/*",
     ]);
     expect(existsSync("dist/" + manifest.action.default_popup)).toBe(true);
     expect(existsSync("dist/" + manifest.background.service_worker)).toBe(true);
@@ -177,6 +197,8 @@ describe("installable MV3 build", () => {
       "models/blaze_face_short_range.tflite",
       "wasm/vision_wasm_internal.wasm",
       "wasm/vision_wasm_internal.js",
+      "ort/ort-wasm-simd-threaded.jsep.mjs",
+      "ort/ort-wasm-simd-threaded.jsep.wasm",
       "icons/icon128.png",
     ])
       expect(files[file]?.length).toBeGreaterThan(0);

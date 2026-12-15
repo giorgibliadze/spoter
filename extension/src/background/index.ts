@@ -128,6 +128,91 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         gazeRequests.delete(key);
       }
     }
+    if (message?.type === "ORIGINAL_JOB" && isSiteUrl(sender.url)) {
+      const settings = sanitizeSettings(
+        (await chrome.storage.local.get("settings")).settings,
+      );
+      if (
+        !settings.originalService ||
+        !(await chrome.permissions.contains({
+          origins: ["http://127.0.0.1/*"],
+        }))
+      )
+        throw new Error(
+          "ორიგინალის ლოკალური სერვისი გამორთულია. ჩართეთ გაფართოების მენიუში.",
+        );
+      if (
+        ![
+          "health",
+          "fetch",
+          "search",
+          "register",
+          "difference",
+          "balls",
+        ].includes(message.action)
+      )
+        throw new Error("შედარების მოქმედება არავალიდურია");
+      const key = String(sender.tab?.id) + ":original:" + String(message.id),
+        controller = new AbortController();
+      gazeRequests.set(key, controller);
+      const timer = setTimeout(() => controller.abort(), 90000);
+      try {
+        const body =
+          message.action === "health"
+            ? undefined
+            : JSON.stringify(message.payload);
+        if (body && body.length > 24000000)
+          throw new Error("ფაილები ძალიან დიდია");
+        const response = await fetch(
+          "http://127.0.0.1:8766/" +
+            (message.action === "health" ? "health" : "v1/" + message.action),
+          {
+            method: message.action === "health" ? "GET" : "POST",
+            credentials: "omit",
+            headers: { "Content-Type": "application/json" },
+            body,
+            signal: controller.signal,
+          },
+        );
+        if (!response.body) throw new Error("ლოკალური სერვისი არ პასუხობს");
+        const reader = response.body.getReader(),
+          chunks: Uint8Array[] = [];
+        let n = 0;
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            n += value.length;
+            if (n > 22000000) throw new Error("შედარების პასუხი ძალიან დიდია");
+            chunks.push(value);
+          }
+        } finally {
+          await reader.cancel();
+        }
+        const bytes = new Uint8Array(n);
+        let offset = 0;
+        for (const chunk of chunks) {
+          bytes.set(chunk, offset);
+          offset += chunk.length;
+        }
+        const data = JSON.parse(new TextDecoder().decode(bytes));
+        if (!response.ok)
+          throw new Error(
+            typeof data.detail === "string"
+              ? data.detail
+              : `HTTP ${response.status}`,
+          );
+        return { ok: true, data };
+      } finally {
+        clearTimeout(timer);
+        gazeRequests.delete(key);
+      }
+    }
+    if (message?.type === "ORIGINAL_CANCEL" && isSiteUrl(sender.url)) {
+      const key = String(sender.tab?.id) + ":original:" + String(message.id);
+      gazeRequests.get(key)?.abort();
+      return { ok: true };
+    }
     if (message?.type === "SETTINGS") {
       let result;
       writes = writes
@@ -202,8 +287,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       sendResponse({
         ok: false,
         error:
-          message?.type === "GAZE"
-            ? `ლოკალური Gaze-LLE მიუწვდომელია (${error instanceof Error ? error.message : "კავშირის შეცდომა"}). ბრაუზერის რეჟიმი შენარჩუნებულია.`
+          message?.type === "GAZE" || message?.type === "ORIGINAL_JOB"
+            ? `ლოკალური სერვისი მიუწვდომელია (${error instanceof Error ? error.message : "კავშირის შეცდომა"}). ბრაუზერის რეჟიმი შენარჩუნებულია.`
             : "მოქმედება ვერ შესრულდა. გამოიყენეთ ხელით კორექცია.",
       }),
     );

@@ -72,6 +72,12 @@ export async function analyzeBitmap(
   try {
     progress("მოდელების ჩატვირთვა…");
     await models();
+    console.info("[SPOTER-AI] Model initialized", {
+      face: true,
+      landmarks: true,
+      pose: true,
+    });
+    progress("მოდელები მზადაა");
     progress("სახეებისა და სხეულის აღმოჩენა…");
     const players: Player[] = [];
     const faceSizes = new Map<string, number>();

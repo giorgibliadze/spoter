@@ -81,3 +81,16 @@ for (const size of [16, 32, 48, 128]) {
   );
 }
 console.log("Local models, WASM runtime and icons ready.");
+
+await mkdir("public/ort", { recursive: true });
+for (const name of await readdir("node_modules/onnxruntime-web/dist"))
+  if (/^ort-wasm.*\.(mjs|wasm)$/.test(name))
+    await copyFile(
+      "node_modules/onnxruntime-web/dist/" + name,
+      "public/ort/" + name,
+    );
+
+await copyFile(
+  "node_modules/@huggingface/transformers/LICENSE",
+  "public/ort/TRANSFORMERS-LICENSE.txt",
+);

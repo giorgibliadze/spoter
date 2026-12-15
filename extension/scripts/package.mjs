@@ -22,6 +22,9 @@ for (const file of [
   "models/blaze_face_short_range.tflite",
   "wasm/vision_wasm_internal.wasm",
   "wasm/vision_wasm_internal.js",
+  "ort/ort-wasm-simd-threaded.jsep.mjs",
+  "ort/ort-wasm-simd-threaded.jsep.wasm",
+  "ort/TRANSFORMERS-LICENSE.txt",
 ])
   if (!files[file]) throw new Error("Missing packaged resource " + file);
 await writeFile("sightlines-extension.zip", zipSync(files, { level: 6 }));

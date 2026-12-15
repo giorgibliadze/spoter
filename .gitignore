@@ -14,3 +14,14 @@ extension/gaze-service/.venv/
 extension/gaze-service/vendor/
 extension/gaze-service/models/
 extension/gaze-service/__pycache__/
+
+extension/original-service/.venv/
+extension/original-service/models/
+extension/original-service/__pycache__/
+extension/original-service/.env
+
+extension/.vlm-test-cache/
+.env.local
+
+extension/public/ort/*.wasm
+extension/public/ort/*.mjs

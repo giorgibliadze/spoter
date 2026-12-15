@@ -65,7 +65,7 @@ The test command rebuilds production first and launches the actual unpacked exte
 
 ## Operation
 
-**Automatic mode** is the default. Image loading, SPA updates, source replacements and remounts are observed. The panel reports actual processing stages, player count, heuristic quality and elapsed time. Head-only automatic evidence produces a diagnostic region without a precise center. Optional Gaze-LLE produces independent scene attention maps and a shared-attention hypothesis when their support regions overlap. Iris geometry is measured independently but is never converted to arbitrary uncalibrated angles. Two detected bodies do not imply two usable gaze estimates.
+**Automatic mode** is the default. Image loading, SPA updates, source replacements and remounts are observed. The panel reports actual processing stages, player count, heuristic quality and elapsed time. Two supported projected head orientations now produce a clearly labeled approximate, low-reliability center; parallel or missing directions produce an explicit insufficient-evidence result. Optional Gaze-LLE produces independent scene attention maps and a shared-attention hypothesis when their support regions overlap. Iris geometry is measured independently but is never converted to arbitrary uncalibrated angles. Two detected bodies do not imply two usable gaze estimates.
 
 **Hybrid mode** preserves detected players and permits correction. Use **ხელით კორექტირება** to take ownership of drawing gestures. Enable/disable individual players, change weights, angles and uncertainty, or move origins, targets and visible face landmarks. Head pose remains distinct from eye gaze.
 
@@ -159,3 +159,13 @@ Relevant platform references: [CRXJS](https://crxjs.dev/), [Chrome extension CSP
 ### Updated analysis engine
 
 The extension now includes multi-scale face/profile recovery, 3D head-pose matrices, angular attention fusion, diagnostic overlays, and manual face-region inference. See [the implementation and measured accuracy report](ANALYSIS-REPORT.md) for root causes, test results and limitations. Start the optional local service, then reproduce the blind comparison with `npm run evaluate`; its browser harness is test-only and excluded from the installable bundle. Reload the extension and Spoter tab after replacing `dist/`.
+
+### Original Image Search & Matching Engine
+
+Open **ორიგინალი ფოტოს ძიება** in the existing floating panel. It automatically extracts the current original raster when opened. Manual provider handoffs, exported search variations, local candidates, browser-worker comparison, numeric point alignment, manual ball transfer and independent layers work without paid APIs. Optional local OpenCV/YOLOX runs on port 8766; enable it in the popup. Search API credentials remain on that service. See [the measured implementation report](ORIGINAL-IMAGE-REPORT.md) and [service setup](original-service/README.md). Existing AI/gaze functionality remains independent.
+
+The calculation pipeline repair, request deadlines, unified outcomes, diagnostic-copy tools and exact SVG marker regression results are documented in [PIPELINE-FIX-REPORT.md](PIPELINE-FIX-REPORT.md).
+
+## Browser-only multimodal AI
+
+Open **უფასო ბრაუზერის AI** and click **უფასო AI ანალიზი**. Florence-2 is the tested scene/object default; SmolVLM-256M is available experimentally. Both run through bundled Transformers.js/ONNX Runtime Web, with WebGPU and WASM paths. Model weights download once and cache locally; photographs are not uploaded. No backend, Python, Ollama, API key or development server is needed. The tested models did not establish reliable missing-ball localization, so invalid coordinates are rejected and the existing local estimate remains explicitly labeled. See [actual compatibility tests, model selection and limitations](LOCAL-VLM-REPORT.md).

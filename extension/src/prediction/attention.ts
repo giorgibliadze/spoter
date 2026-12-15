@@ -1,12 +1,21 @@
 import type { Player, Point, Size, Prediction } from "~/types";
 import { predict, solve, weightedIntersection } from "@/lib/prediction";
+import { bodySupport } from "./evidence";
 import { direction, distance, inside } from "@/lib/geometry";
 export function angularSupport(player: Player, p: Point) {
   const d = direction(player),
     x = p.x - player.origin.x,
     y = p.y - player.origin.y,
     n = Math.hypot(x, y);
-  if (n < 1e-6 || Math.hypot(d.x, d.y) < 0.5) return 0;
+  if (
+    !Number.isFinite(n) ||
+    !Number.isFinite(d.x) ||
+    !Number.isFinite(d.y) ||
+    !Number.isFinite(player.uncertainty) ||
+    n < 1e-6 ||
+    Math.hypot(d.x, d.y) < 0.5
+  )
+    return 0;
   const dot = (d.x * x + d.y * y) / n;
   if (dot <= 0) return 0;
   const theta = Math.atan2(Math.abs(d.x * y - d.y * x) / n, dot);
@@ -33,13 +42,22 @@ export function attentionPrediction(
       Number.isFinite(p.target.y) &&
       distance(p.origin, p.target) > 1e-3,
   );
+  if (
+    !Number.isFinite(size.width) ||
+    !Number.isFinite(size.height) ||
+    size.width <= 0 ||
+    size.height <= 0
+  )
+    return solve([], { width: 0, height: 0 }, robust);
   const base = solve(players, size, robust),
     grid = 64,
     heatmap = new Array(grid * grid).fill(0) as number[];
   if (players.length < 2) return base;
   const score = (p: Point) => {
     const evidence = players.map((r) => ({
-      s: angularSupport(r, p),
+      s:
+        angularSupport(r, p) *
+        (r.source === "ai" && !r.gazeValid ? bodySupport(r, p) : 1),
       w: Math.min(0.6, r.weight),
     }));
     if (evidence.filter((e) => e.s > Math.exp(-2)).length < 2) return 0;
@@ -68,20 +86,21 @@ export function attentionPrediction(
   if (spread < 0.08)
     return { ...base, center: null, reason: "parallel", heatmap, grid };
   const seeds: Point[] = [];
-  for (const { i, v } of heatmap
-    .map((v, i) => ({ v, i }))
-    .sort((a, b) => b.v - a.v)) {
-    if (v < 0.05 || seeds.length >= 3) break;
-    const p = {
-      x: (((i % grid) + 0.5) * size.width) / grid,
-      y: ((Math.floor(i / grid) + 0.5) * size.height) / grid,
-    };
+  const coarse: { p: Point; s: number }[] = [];
+  // Original-pixel search, independent of the displayed canvas and Monte Carlo samples.
+  for (let y = 0; y < size.height; y += 16)
+    for (let x = 0; x < size.width; x += 16) {
+      const p = { x, y };
+      coarse.push({ p, s: score(p) });
+    }
+  for (const c of coarse.sort((a, b) => b.s - a.s)) {
+    if (c.s < 0.05 || seeds.length >= 4) break;
     if (
       seeds.every(
-        (q) => distance(p, q) > Math.hypot(size.width, size.height) * 0.08,
+        (q) => distance(c.p, q) > Math.hypot(size.width, size.height) * 0.08,
       )
     )
-      seeds.push(p);
+      seeds.push(c.p);
   }
   // Compare direct pairs and weighted least squares with the heat peaks.
   const leastSquares = weightedIntersection(players);
@@ -93,30 +112,22 @@ export function attentionPrediction(
     }
   const refine = (start: Point) => {
     let p = start,
-      s = score(p),
-      step = Math.max(size.width, size.height) / grid;
-    for (let k = 0; k < 14; k++) {
-      let changed = false;
-      for (const [x, y] of [
-        [-1, 0],
-        [1, 0],
-        [0, -1],
-        [0, 1],
-        [-1, -1],
-        [-1, 1],
-        [1, -1],
-        [1, 1],
-      ]) {
-        const q = { x: p.x + x * step, y: p.y + y * step };
-        if (!inside(q, size)) continue;
-        const next = score(q);
-        if (next > s + 1e-12) {
-          p = q;
-          s = next;
-          changed = true;
+      s = score(p);
+    for (const [step, radius] of [
+      [4, 16],
+      [1, 4],
+    ]) {
+      const origin = p;
+      for (let dy = -radius; dy <= radius; dy += step)
+        for (let dx = -radius; dx <= radius; dx += step) {
+          const q = { x: origin.x + dx, y: origin.y + dy };
+          if (!inside(q, size)) continue;
+          const next = score(q);
+          if (next > s + 1e-12) {
+            p = q;
+            s = next;
+          }
         }
-      }
-      if (!changed) step /= 2;
     }
     return { p, s };
   };
@@ -136,9 +147,8 @@ export function attentionPrediction(
     best.p.y,
     size.height - best.p.y,
   );
-  // A likelihood maximum cut off by the image boundary is not a located target.
-  if (edge < Math.max(size.width, size.height) / grid && !base.center)
-    return { ...base, center: null, reason: "outside", heatmap, grid };
+  const boundary =
+    edge < Math.max(size.width, size.height) / grid && !base.center;
   const used = players.filter((p) => angularSupport(p, best.p) > Math.exp(-2));
   if (used.length < 2)
     return { ...base, center: null, reason: "behind", heatmap, grid };
@@ -178,7 +188,7 @@ export function attentionPrediction(
   return {
     ...mc,
     center: best.p,
-    reason: undefined,
+    reason: boundary ? "outside" : undefined,
     heatmap,
     grid,
     alternatives,

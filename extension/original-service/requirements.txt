@@ -1,0 +1,7 @@
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+onnxruntime==1.19.2
+fastapi==0.115.14
+uvicorn==0.34.3
+pillow==11.3.0
+httpx==0.28.1

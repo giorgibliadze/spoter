@@ -1,3 +1,12 @@
+import { combineLocalVlm } from "~/local-vlm/fusion";
+import { modelKey } from "~/local-vlm/models";
+import type { BrowserModel, LocalVlmResult } from "~/local-vlm/types";
+import { AnalysisDiagnostics, withTimeout } from "~/utils/diagnostics";
+import {
+  describePrediction,
+  requireAnalysisResult,
+  validCoordinate,
+} from "~/prediction/result";
 import {
   fuseGazeMaps,
   validateMaps,
@@ -19,9 +28,14 @@ import {
   viewportToImage,
   within,
 } from "~/overlay/geometry";
-import { activePhotograph, actualCenter, raster, visible } from "./photograph";
+import {
+  activePhotograph,
+  actualCenter,
+  raster,
+  visible,
+  decodeRaster,
+} from "./photograph";
 import { changeAngle, distance, inside } from "@/lib/geometry";
-import { solve } from "@/lib/prediction";
 import { faceEstimate } from "@/lib/gaze-estimation";
 import { errorMetrics } from "@/lib/calibration";
 import type {
@@ -61,7 +75,9 @@ export class Controller {
     pending: null,
     validationNote: "",
   };
+  private diagnostics = new AnalysisDiagnostics();
   private bridge = new AnalysisBridge();
+  private vlmBridge = new AnalysisBridge();
   private gazeRequest: string | null = null;
   private automaticPlayers = new Map<string, Player>();
   private renderer: OverlayRenderer;
@@ -107,7 +123,9 @@ export class Controller {
     canvas: HTMLCanvasElement,
     private notify: (state: UiState, anchor: { x: number; y: number }) => void,
   ) {
-    this.renderer = new OverlayRenderer(canvas);
+    this.renderer = new OverlayRenderer(canvas, (stage, data) =>
+      this.diagnostics.log(stage, data),
+    );
   }
   actions: PanelActions = {
     update: (patch) => {
@@ -119,6 +137,29 @@ export class Controller {
       );
     },
     analyze: (force) => void this.analyze(!!force),
+    freeAnalyze: (model, device) => void this.analyzeFree(model, device),
+    cancelFree: () => {
+      this.generation++;
+      this.cancelAnalysis();
+      this.set({
+        busy: false,
+        vlm: this.state.vlm
+          ? {
+              ...this.state.vlm,
+              busy: false,
+              error: "ადგილობრივი AI ანალიზი გაუქმდა.",
+            }
+          : undefined,
+        stage: "ადგილობრივი AI ანალიზი გაუქმდა.",
+      });
+    },
+    copyCoordinates: () =>
+      this.copy(
+        this.state.center
+          ? `X: ${this.state.center.x.toFixed(2)}\nY: ${this.state.center.y.toFixed(2)}`
+          : "",
+      ),
+    copyDiagnostics: () => this.copy(this.diagnostics.report()),
     clear: () => this.clear(),
     face: () => {
       this.generation++;
@@ -141,6 +182,9 @@ export class Controller {
             ? {
                 ...p,
                 ...patch,
+                ...(typeof patch.enabled === "boolean"
+                  ? { directionDisabled: !patch.enabled }
+                  : {}),
                 source: "manual",
                 quality: "ხელით შესწორებული მიმართულება",
               }
@@ -154,6 +198,7 @@ export class Controller {
             ? {
                 ...changeAngle(p, degrees),
                 enabled: true,
+                directionDisabled: false,
                 weight: Math.max(0.5, p.weight),
                 source: "manual",
                 quality: "ხელით შესწორებული მიმართულება",
@@ -180,6 +225,7 @@ export class Controller {
             angleCorrection: degrees,
             source: "manual",
             enabled: true,
+            directionDisabled: false,
             quality: "ხელით შესწორებული მიმართულება",
           };
         }),
@@ -204,6 +250,76 @@ export class Controller {
       }
     },
   };
+  private async copy(text: string) {
+    if (!text) {
+      this.set({ stage: "კოორდინატები ჯერ არ არის გამოთვლილი." });
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      this.set({ stage: "დაკოპირებულია" });
+    } catch (error) {
+      this.diagnostics.error(error);
+      this.set({
+        stage:
+          "კოპირება ვერ შესრულდა. მიეცით ბუფერზე წვდომა და სცადეთ ხელახლა.",
+      });
+    }
+  }
+  private failAnalysis(error: unknown, start: number) {
+    this.diagnostics.error(error);
+    const message = (
+      error instanceof Error ? error.message : "ფოტოს ანალიზი ვერ შესრულდა."
+    )
+      .split("\n")[0]
+      .slice(0, 400);
+    this.set({
+      modelStatus: "გამოიყენეთ ხელით კორექცია",
+      stage: message + (this.state.center ? " ნაჩვენებია წინა შეფასება." : ""),
+      predictionStale: !!this.state.center,
+      result: {
+        status: "error",
+        x: null,
+        y: null,
+        method: "none",
+        detectedPlayers: this.state.players,
+        detectedFaces: this.state.playersData.filter((p) => p.faceBox).length,
+        validGazes: this.state.result?.validGazes ?? 0,
+        validHeadPoses: this.state.result?.validHeadPoses ?? 0,
+        reliability: "unknown",
+        processingTime: performance.now() - start,
+        message,
+        diagnostics: [message],
+      },
+    });
+  }
+  private publishPrediction(
+    prediction: import("~/types").Prediction,
+    patch: Partial<UiState> = {},
+  ) {
+    if (prediction.center && !this.revealedAt) this.validated = false;
+    const keepPrevious =
+      !prediction.center && validCoordinate(this.state.center, this.state.size);
+    this.set({
+      ...patch,
+      result: prediction.result,
+      prediction: keepPrevious ? this.state.prediction : prediction,
+      center: keepPrevious ? this.state.center : prediction.center,
+      predictionStale: keepPrevious,
+      stage:
+        (patch.stage ?? prediction.result?.message ?? "ანალიზი დასრულებულია") +
+        (keepPrevious
+          ? " ნაჩვენებია წინა შეფასება; ახალი შედეგი ვერ დადასტურდა."
+          : ""),
+    });
+    this.renderer.render(
+      this.image,
+      this.frame,
+      this.state,
+      this.cursor,
+      this.state.practice,
+    );
+  }
   private set(patch: Partial<UiState>) {
     this.state = { ...this.state, ...patch };
     this.renderer.invalidate();
@@ -211,7 +327,14 @@ export class Controller {
     this.startFrame();
   }
   async start() {
-    this.state.settings = await readSettings();
+    this.state.settings = await withTimeout(
+      readSettings(),
+      10000,
+      "პარამეტრების ჩატვირთვის დრო ამოიწურა.",
+    ).catch((error) => {
+      this.diagnostics.error(error);
+      return { ...DEFAULT_SETTINGS };
+    });
     this.state.editing = this.state.settings.mode === "manual";
     this.unsettings = onSettings((settings) => this.settingsChanged(settings));
     this.observer = new MutationObserver((records) => {
@@ -248,6 +371,7 @@ export class Controller {
     window.addEventListener("keydown", this.keyDown, true);
     window.addEventListener("blur", this.blur);
     chrome.runtime.onMessage.addListener(this.onMessage);
+    this.set({});
     this.reconcile();
   }
   private onMessage = (
@@ -389,7 +513,11 @@ export class Controller {
     if (image) this.resize?.observe(image);
     if (frame) this.resize?.observe(frame);
     this.set({
+      result: null,
+      predictionStale: false,
       selectingFace: false,
+      vlm: undefined,
+      originalKey: image ? image.currentSrc || image.src : "",
       photo: !!image,
       size: image
         ? { width: image.naturalWidth, height: image.naturalHeight }
@@ -423,6 +551,7 @@ export class Controller {
       if (this.timer) clearTimeout(this.timer);
       this.cancelAnalysis();
       this.bridge.dispose();
+      this.vlmBridge.dispose();
       this.set({
         busy: false,
         editing: false,
@@ -485,18 +614,242 @@ export class Controller {
       this.startFrame();
     }
   };
+  private async analyzeFree(model: BrowserModel, device: "auto" | "wasm") {
+    if (this.state.busy) return;
+    if (!this.image?.isConnected || !this.image.complete) {
+      this.set({ stage: "ჩატვირთული თამაშის ფოტო ვერ მოიძებნა." });
+      return;
+    }
+    const generation = this.generation,
+      start = performance.now();
+    this.diagnostics.start();
+    this.diagnostics.log("Browser-local multimodal analysis started", {
+      model,
+      device,
+    });
+    this.set({
+      busy: true,
+      vlm: {
+        busy: true,
+        progress: { stage: "ორიგინალი ფოტოს წაკითხვა…" },
+        result: null,
+        error: null,
+      },
+      stage: "უფასო AI · ორიგინალი ფოტო…",
+    });
+    try {
+      const original = await withTimeout(
+        raster(this.image),
+        20000,
+        "ორიგინალი ფოტოს წაკითხვის დრო ამოიწურა.",
+      );
+      if (generation !== this.generation) return;
+      this.hash = original.hash;
+      let local: AnalysisResult;
+      // This path never calls withGazeService or an external inference endpoint.
+      const existing = this.state.playersData;
+      if (existing.length)
+        local = automaticPrediction(
+          existing,
+          this.state.size,
+          this.state.settings.samples,
+          this.state.settings.robust,
+        );
+      else {
+        const bitmap = await decodeRaster(original.blob);
+        local = requireAnalysisResult(
+          (
+            await this.bridge.request(
+              {
+                type: "analyze",
+                bitmap,
+                samples: this.state.settings.samples,
+                robust: this.state.settings.robust,
+              },
+              (stage) => {
+                if (generation === this.generation) this.set({ stage });
+              },
+            )
+          ).result,
+        );
+      }
+      if (generation !== this.generation) return;
+      this.publishPrediction(local.prediction, {
+        playersData: local.players,
+        players: local.players.length,
+      });
+      const key = modelKey(model, original.hash, device),
+        records = (await chrome.storage.local.get("localVlmResults"))
+          .localVlmResults as Record<string, LocalVlmResult> | undefined;
+      let result = records?.[key];
+      if (!result) {
+        const bitmap = await decodeRaster(original.blob);
+        if (generation !== this.generation) {
+          bitmap.close();
+          return;
+        }
+        const faces = local.players
+          .flatMap((p) => (p.faceBox ? [p.faceBox] : []))
+          .slice(0, 2);
+        const progress = (
+          stage: string,
+          detail?: import("~/local-vlm/types").LocalVlmProgress,
+        ) => {
+          if (generation === this.generation)
+            this.set({
+              stage,
+              vlm: {
+                busy: true,
+                progress: detail ?? { stage },
+                result: null,
+                localCenter: local.prediction.center,
+                error: null,
+              },
+            });
+        };
+        let response;
+        try {
+          response = await this.vlmBridge.request(
+            { type: "local-vlm", bitmap, model, device, faces },
+            progress,
+          );
+        } catch (error) {
+          if (
+            device !== "auto" ||
+            this.state.vlm?.progress.device !== "webgpu" ||
+            generation !== this.generation
+          )
+            throw error;
+          this.diagnostics.error(error);
+          this.vlmBridge.dispose();
+          progress("WebGPU ინფერენსი ვერ შესრულდა; WASM-ზე გადართვა…", {
+            stage: "WASM-ზე გადართვა…",
+            device: "wasm",
+          });
+          const retryBitmap = await decodeRaster(original.blob);
+          if (generation !== this.generation) {
+            retryBitmap.close();
+            return;
+          }
+          response = await this.vlmBridge.request(
+            {
+              type: "local-vlm",
+              bitmap: retryBitmap,
+              model,
+              device: "wasm",
+              faces,
+            },
+            progress,
+          );
+          response.vlm?.limitations.push(
+            "WebGPU ინფერენსი ამ მოწყობილობაზე ვერ შესრულდა; გამოყენებულია WASM.",
+          );
+        }
+        if (!response.vlm)
+          throw new Error("ადგილობრივმა VLM პროცესმა შედეგი არ დააბრუნა.");
+        result = response.vlm;
+        if (generation !== this.generation) return;
+        const entries = Object.entries({ ...records, [key]: result }).slice(
+          -12,
+        );
+        await chrome.storage.local.set({
+          localVlmResults: Object.fromEntries(entries),
+        });
+      } else result = { ...result, cached: true };
+      if (generation !== this.generation) return;
+      const combined = combineLocalVlm(local, result, this.state.size);
+      this.predictionAt = new Date().toISOString();
+      this.publishPrediction(combined.prediction, {
+        vlm: {
+          busy: false,
+          progress: { stage: "დასრულებულია", device: result.device },
+          result,
+          localCenter: local.prediction.center,
+          error: null,
+        },
+        stage: combined.note,
+        quality: "უფასო ადგილობრივი AI · ექსპერიმენტული · დაბალი სანდოობა",
+        duration: performance.now() - start,
+      });
+      this.diagnostics.log("Browser VLM completed", {
+        model: result.model,
+        device: result.device,
+        coordinateAvailable: !!result.normalized,
+        duration: result.duration,
+      });
+    } catch (error) {
+      if (generation !== this.generation) return;
+      this.failAnalysis(error, start);
+      this.set({
+        vlm: {
+          busy: false,
+          progress: { stage: "ტექნიკური შეცდომა" },
+          result: null,
+          error: error instanceof Error ? error.message : String(error),
+        },
+      });
+    } finally {
+      if (generation === this.generation)
+        this.set({
+          busy: false,
+          vlm: this.state.vlm ? { ...this.state.vlm, busy: false } : undefined,
+        });
+    }
+  }
   async analyze(force: boolean) {
-    if (!this.image || !this.state.settings.enabled || this.state.busy) return;
+    if (this.state.busy) {
+      this.set({ stage: "ანალიზი უკვე მიმდინარეობს…" });
+      return;
+    }
+    if (!this.image?.isConnected || !this.image.complete) this.reconcile();
+    if (this.state.busy) return;
+    this.diagnostics.start();
+    if (!this.image || !this.state.settings.enabled) {
+      this.set({
+        stage: !this.state.settings.enabled
+          ? "გაფართოება გამორთულია."
+          : "თამაშის ჩატვირთული ფოტო ვერ მოიძებნა. დაელოდეთ ფოტოს და სცადეთ ხელახლა.",
+        result: {
+          status: "insufficient_data",
+          x: null,
+          y: null,
+          method: "none",
+          detectedPlayers: 0,
+          detectedFaces: 0,
+          validGazes: 0,
+          validHeadPoses: 0,
+          reliability: "unknown",
+          processingTime: 0,
+          message: "ფოტო მიუწვდომელია",
+          diagnostics: ["No active loaded game photograph."],
+        },
+      });
+      this.diagnostics.log("Analysis completed", this.state.result);
+      return;
+    }
+    // Reconcile may itself start automatic analysis after a late image load.
+    if (this.state.busy) return;
     const generation = this.generation,
       source = this.image.currentSrc || this.image.src,
       start = performance.now();
     this.suppressed = false;
     this.dirty = false;
-    this.set({ busy: true, stage: "ორიგინალი ფოტოს წაკითხვა…" });
+    this.diagnostics.log("Image found");
+    this.diagnostics.log("Image dimensions", this.state.size);
+    this.set({
+      busy: true,
+      stage: "ორიგინალი ფოტოს წაკითხვა…",
+      predictionStale: !!this.state.center,
+    });
     try {
       let original = this.blobCache.get(source);
       if (!original) {
-        original = await raster(this.image);
+        original = await withTimeout(
+          raster(this.image),
+          20000,
+          "ორიგინალი ფოტოს წაკითხვის დრო ამოიწურა.",
+        );
+        if (generation !== this.generation) return;
         this.blobCache.set(source, original);
         if (this.blobCache.size > 8)
           this.blobCache.delete(this.blobCache.keys().next().value!);
@@ -505,22 +858,34 @@ export class Controller {
       this.hash = original.hash;
       const cached = this.cache.get(original.hash);
       let result: AnalysisResult;
+      const progress = (stage: string) => {
+        if (generation === this.generation) {
+          this.diagnostics.log(
+            stage === "მოდელები მზადაა"
+              ? "Model initialized"
+              : "Analysis progress",
+            { stage },
+          );
+          this.set({ stage, modelStatus: stage });
+        }
+      };
       if (cached && !force) {
-        const response = await this.bridge.request(
-          {
-            type: "automatic",
-            players: cached.detected,
-            size: this.state.size,
-            samples: this.state.settings.samples,
-            robust: this.state.settings.robust,
-          },
-          (stage) => {
-            if (generation === this.generation) this.set({ stage });
-          },
+        result = requireAnalysisResult(
+          (
+            await this.bridge.request(
+              {
+                type: "automatic",
+                players: cached.detected,
+                size: this.state.size,
+                samples: this.state.settings.samples,
+                robust: this.state.settings.robust,
+              },
+              progress,
+            )
+          ).result,
         );
-        result = response.result!;
       } else {
-        const bitmap = await createImageBitmap(original.blob);
+        const bitmap = await decodeRaster(original.blob);
         if (generation !== this.generation) {
           bitmap.close();
           return;
@@ -532,21 +897,46 @@ export class Controller {
           bitmap.close();
           throw new Error("ორიგინალი ზომა ხილულ ფოტოს არ ემთხვევა.");
         }
-        const response = await this.bridge.request(
-          {
-            type: "analyze",
-            bitmap,
-            samples: this.state.settings.samples,
-            robust: this.state.settings.robust,
-          },
-          (stage) => {
-            if (generation === this.generation)
-              this.set({ stage, modelStatus: stage });
-          },
+        this.diagnostics.log("Image decoded", {
+          width: bitmap.width,
+          height: bitmap.height,
+        });
+        result = requireAnalysisResult(
+          (
+            await this.bridge.request(
+              {
+                type: "analyze",
+                bitmap,
+                samples: this.state.settings.samples,
+                robust: this.state.settings.robust,
+              },
+              progress,
+            )
+          ).result,
         );
-        result = response.result!;
       }
-      if (generation !== this.generation || !result) return;
+      if (generation !== this.generation) return;
+      this.diagnostics.log("Face detection results", {
+        players: result.players.length,
+        faces: result.players.filter((p) => p.faceBox).length,
+      });
+      this.diagnostics.log("Body detection results", {
+        players: result.players.filter((p) =>
+          p.landmarks?.some((l) => l.name.startsWith("shoulder")),
+        ).length,
+      });
+      this.diagnostics.log("Eye landmark detection", {
+        eyes: result.players.flatMap((p) => p.eyes ?? []).length,
+      });
+      this.diagnostics.log("Eye gaze results", {
+        valid: result.players.filter((p) => p.gazeValid).length,
+        usableIrisMeasurements: result.players
+          .flatMap((p) => p.eyes ?? [])
+          .filter((e) => e.usable).length,
+      });
+      this.diagnostics.log("Head pose results", {
+        valid: result.players.filter((p) => p.poseDirection).length,
+      });
       result = await this.withGazeService(
         original.blob,
         result,
@@ -554,6 +944,18 @@ export class Controller {
         cached,
       );
       if (generation !== this.generation) return;
+      result.prediction = describePrediction(
+        result.prediction,
+        result.players,
+        this.state.size,
+        result.prediction.result?.method ??
+          (result.source === "model" ? "heatmap" : "none"),
+        performance.now() - start,
+        [
+          ...(result.prediction.result?.diagnostics ?? []),
+          ...(result.serviceNote ? [result.serviceNote] : []),
+        ],
+      );
       this.automaticPlayers = new Map(
         result.players.map((p) => [p.id, { ...p }]),
       );
@@ -561,54 +963,58 @@ export class Controller {
       if (this.cache.size > 8)
         this.cache.delete(this.cache.keys().next().value!);
       this.predictionAt = new Date().toISOString();
-      this.set({
+      this.diagnostics.log("Valid directions", {
+        used: result.prediction.used.length,
+      });
+      this.diagnostics.log("Calculation method", {
+        method: result.prediction.result?.method,
+      });
+      this.diagnostics.log("Prediction result", result.prediction.result);
+      this.diagnostics.log("Original coordinates", result.prediction.center);
+      this.publishPrediction(result.prediction, {
         playersData: result.players,
         players: result.detected.length,
-        prediction: result.prediction,
-        center: result.prediction.center,
-        busy: false,
         modelStatus:
           cached && !force
             ? "ქეშირებული ანალიზი მზადაა"
             : "ლოკალური მოდელები მზადაა",
         duration: performance.now() - start,
         quality:
-          result.source === "model"
-            ? "Gaze-LLE · სიზუსტე არაკალიბრირებულია"
-            : result.source === "head"
-              ? "თავის პოზა · დაბალი სანდოობა"
-              : result.prediction.center
-                ? {
-                    low: "დაბალი · ევრისტიკული",
-                    medium: "საშუალო · ევრისტიკული",
-                    high: "მაღალი · ევრისტიკული",
-                  }[result.prediction.reliability]
-                : "მზერა არასანდოა — შეასწორეთ ხელით",
-        stage:
-          result.serviceNote ??
-          (result.source === "head"
-            ? "მხოლოდ თავის პოზა — ზუსტი ცენტრი არ დასტურდება. გამოიყენეთ Gaze-LLE ან ხელით კორექცია."
+          result.prediction.result?.status === "approximate"
+            ? "მიახლოებითი · დაბალი სანდოობა · არაკალიბრირებული"
             : result.prediction.center
-              ? "შესაძლო ცენტრი გამოთვლილია"
-              : `${reasons[result.prediction.reason ?? "few"]} აღმოჩენილია ${result.detected.length} მოთამაშე; მზერა შეასწორეთ ხელით.`),
+              ? "გეომეტრიული შეფასება · არაკალიბრირებული"
+              : "მონაცემები არასაკმარისია",
+        stage:
+          result.prediction.result?.message +
+          (result.serviceNote ? ` ${result.serviceNote}` : ""),
       });
       this.checkReveal();
     } catch (error) {
       if (generation !== this.generation) return;
-      this.set({
-        busy: false,
-        modelStatus: "გამოიყენეთ ხელით კორექცია",
-        stage:
-          error instanceof Error && error.name !== "AbortError"
-            ? /[\u10a0-\u10ff]/.test(error.message)
-              ? error.message
-              : "ფოტოს ანალიზი ვერ შესრულდა. გამოიყენეთ ხელით კორექცია."
-            : "ანალიზი შეჩერებულია.",
-      });
+      this.failAnalysis(error, start);
+    } finally {
+      if (generation === this.generation) {
+        this.set({ busy: false, duration: performance.now() - start });
+        this.diagnostics.log("Analysis completed", {
+          status: this.state.result?.status,
+          duration: performance.now() - start,
+        });
+      }
     }
   }
   private cancelAnalysis() {
+    if (this.state.vlm?.busy)
+      this.state = {
+        ...this.state,
+        vlm: {
+          ...this.state.vlm,
+          busy: false,
+          error: "ადგილობრივი AI ანალიზი გაუქმდა.",
+        },
+      };
     this.bridge.cancel();
+    this.vlmBridge.cancel();
     if (this.gazeRequest) {
       void chrome.runtime
         .sendMessage({ type: "GAZE_CANCEL", id: this.gazeRequest })
@@ -653,12 +1059,21 @@ export class Controller {
       let binary = "";
       for (const b of bytes) binary += String.fromCharCode(b);
       if (generation !== this.generation) return base;
-      const response = await chrome.runtime.sendMessage({
-        type: "GAZE",
-        id,
-        image: btoa(binary),
-        heads,
-      });
+      const response = await withTimeout(
+        chrome.runtime.sendMessage({
+          type: "GAZE",
+          id,
+          image: btoa(binary),
+          heads,
+        }),
+        45000,
+        "Gaze-LLE სერვისის დრო ამოიწურა.",
+        () => {
+          void chrome.runtime
+            .sendMessage({ type: "GAZE_CANCEL", id })
+            .catch(() => {});
+        },
+      );
       if (generation !== this.generation) return base;
       if (!response?.ok)
         throw new Error(response?.error ?? "Gaze-LLE სერვისი მიუწვდომელია");
@@ -668,6 +1083,7 @@ export class Controller {
       );
       return fuseGazeMaps(base, maps, this.state.size);
     } catch (error) {
+      this.diagnostics.error(error);
       return {
         ...base,
         serviceNote:
@@ -695,9 +1111,13 @@ export class Controller {
       start = performance.now();
     this.set({ busy: true, stage: "არჩეული სახის ლოკალური ანალიზი…" });
     try {
-      const original = await raster(this.image);
+      const original = await withTimeout(
+        raster(this.image),
+        20000,
+        "ფოტოს წაკითხვის დრო ამოიწურა.",
+      );
       if (generation !== this.generation) return;
-      const bitmap = await createImageBitmap(original.blob);
+      const bitmap = await decodeRaster(original.blob);
       if (generation !== this.generation) {
         bitmap.close();
         return;
@@ -711,7 +1131,7 @@ export class Controller {
         robust: this.state.settings.robust,
       });
       if (generation !== this.generation) return;
-      let result = response.result!;
+      let result = requireAnalysisResult(response.result);
       result = await this.withGazeService(original.blob, result, generation);
       if (generation !== this.generation) return;
       this.automaticPlayers = new Map(
@@ -720,37 +1140,44 @@ export class Controller {
       this.hash = original.hash;
       this.dirty = true;
       this.predictionAt = new Date().toISOString();
-      this.set({
+      result.prediction = describePrediction(
+        result.prediction,
+        result.players,
+        this.state.size,
+        result.prediction.result?.method ?? "none",
+        performance.now() - start,
+        result.prediction.result?.diagnostics,
+      );
+      this.publishPrediction(result.prediction, {
         playersData: result.players,
         players: result.players.length,
-        prediction: result.prediction,
-        center: result.prediction.center,
         busy: false,
         duration: performance.now() - start,
         quality: "სახის არე ხელით არჩეულია · არაკალიბრირებული",
         stage:
           result.serviceNote ??
           (result.source === "head"
-            ? "მხოლოდ თავის პოზა — ზუსტი ცენტრი არ დასტურდება"
+            ? (result.prediction.result?.message ??
+              "თავის მიმართულების მიახლოებითი შეფასება")
             : result.prediction.center
               ? "შესაძლო ცენტრი გამოთვლილია"
               : reasons[result.prediction.reason ?? "few"]),
       });
       this.checkReveal();
     } catch (error) {
-      if (generation === this.generation)
-        this.set({
-          busy: false,
-          stage:
-            error instanceof Error
-              ? error.message
-              : "სახის ანალიზი ვერ შესრულდა",
-        });
+      if (generation === this.generation) this.failAnalysis(error, start);
+    } finally {
+      if (generation === this.generation) this.set({ busy: false });
     }
   }
   private edit(players: Player[], checkpoint = true) {
     if (checkpoint)
       this.history = [...this.history.slice(-49), this.state.playersData];
+    if (this.state.busy) {
+      this.generation++;
+      this.cancelAnalysis();
+      this.set({ busy: false });
+    }
     this.dirty = true;
     this.set({ playersData: players, players: players.length });
     this.calculate();
@@ -758,19 +1185,11 @@ export class Controller {
   private calculate() {
     if (!this.image || !this.state.settings.enabled) return;
     const version = ++this.version,
-      generation = this.generation;
-    const settings = this.state.settings;
+      generation = this.generation,
+      settings = this.state.settings;
     if (this.timer) clearTimeout(this.timer);
-    if (
-      this.state.playersData.length &&
-      this.state.playersData.every((p) => p.source === "ai")
-    ) {
-      let result = automaticPrediction(
-        this.state.playersData,
-        this.state.size,
-        settings.samples,
-        settings.robust,
-      );
+    const start = performance.now();
+    const apply = (result: AnalysisResult) => {
       const maps = this.state.playersData.flatMap((p) =>
         p.enabled && p.modelAttention
           ? [{ id: p.id, ...p.modelAttention }]
@@ -778,60 +1197,47 @@ export class Controller {
       );
       if (settings.localGaze && maps.length)
         result = fuseGazeMaps(result, maps, this.state.size);
-      this.set({
-        prediction: result.prediction,
-        center: result.prediction.center,
-        stage:
-          result.serviceNote ??
-          "მხოლოდ თავის პოზა — ზუსტი ცენტრი არ დასტურდება",
+      this.predictionAt = new Date().toISOString();
+      this.publishPrediction(result.prediction, {
+        quality:
+          result.prediction.result?.status === "approximate"
+            ? "მიახლოებითი · დაბალი სანდოობა"
+            : "მიმართულებების გეომეტრიული შეფასება",
       });
-      return;
-    }
-    if (this.state.playersData.length <= 30) {
-      const prediction = solve(
+      this.diagnostics.log("Prediction result", result.prediction.result);
+    };
+    apply(
+      automaticPrediction(
         this.state.playersData,
         this.state.size,
+        100,
         settings.robust,
-      );
-      this.predictionAt = new Date().toISOString();
-      this.set({
-        prediction,
-        center: prediction.center,
-        quality: "ხელით გეომეტრიული შეფასება",
-        stage: prediction.center
-          ? "მიმართულებები გადათვლილია"
-          : reasons[prediction.reason ?? "few"],
-      });
-    }
+      ),
+    );
     if (this.state.playersData.length < 2) return;
     this.timer = setTimeout(() => {
       void this.bridge
         .request({
-          type: "predict",
+          type: "automatic",
           players: this.state.playersData,
           size: this.state.size,
           samples: settings.samples,
           robust: settings.robust,
         })
         .then((response) => {
-          if (version !== this.version || generation !== this.generation)
-            return;
-          if (response.prediction) {
-            this.predictionAt = new Date().toISOString();
-            this.set({
-              prediction: response.prediction,
-              center: response.prediction.center,
-            });
-          }
-        })
-        .catch(() => {
           if (version === this.version && generation === this.generation)
-            this.set({
-              stage:
-                "არეალი ვერ გამოითვალა; გეომეტრიული ცენტრი ხელმისაწვდომია.",
-            });
+            apply(requireAnalysisResult(response.result));
+        })
+        .catch((error) => {
+          if (version === this.version && generation === this.generation) {
+            this.failAnalysis(error, start);
+          }
         });
     }, 120);
+    this.diagnostics.log("Calculation method", {
+      method: this.state.result?.method,
+      duration: performance.now() - start,
+    });
   }
   private clear() {
     this.generation++;
@@ -850,6 +1256,9 @@ export class Controller {
       practice: null,
       busy: false,
       selectingFace: false,
+      result: null,
+      predictionStale: false,
+      vlm: undefined,
       stage: "ხაზები და ნიშნულები გასუფთავებულია",
     });
   }
@@ -883,11 +1292,12 @@ export class Controller {
       : null;
   }
   private ignore(event: Event) {
-    return (
-      this.isOwn(event) ||
-      (event.target instanceof Element &&
-        !!event.target.closest('button,input,select,a,[role="button"]'))
-    );
+    const control =
+      event.target instanceof Element
+        ? event.target.closest('button,input,select,a,[role="button"]')
+        : null;
+    // The photo's role=button aiming surface must still accept manual edits.
+    return this.isOwn(event) || (!!control && !control.contains(this.image));
   }
   private pointerDown = (event: PointerEvent) => {
     if (
@@ -1016,6 +1426,8 @@ export class Controller {
           [drag.key]: point,
           source: "manual",
           enabled: drag.key === "target" ? true : player.enabled,
+          directionDisabled:
+            drag.key === "target" ? false : player.directionDisabled,
           quality: "ხელით შესწორებული მიმართულება",
         };
       }),
@@ -1158,6 +1570,8 @@ export class Controller {
     this.disposed = true;
     this.cancelAnalysis();
     this.bridge.dispose();
+    this.vlmBridge.dispose();
+    this.renderer.dispose();
     this.observer?.disconnect();
     this.resize?.disconnect();
     this.unsettings?.();

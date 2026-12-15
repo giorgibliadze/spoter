@@ -1,0 +1,347 @@
+{
+  "results": {
+    "florence:e88a44eaf3791a35eae0c5a47b3dbcd36e67eb6f:v3:auto:31a704b978e0b9a51db0578c430ad353845062c170cdd69599aadd627370f814": {
+      "alternatives": [],
+      "device": "webgpu",
+      "duration": 71258.39999999851,
+      "faceObservations": [],
+      "limitations": [
+        "მოდელი არ არის კალიბრირებული დაკარგული ბურთის კოორდინატებზე.",
+        "Florence-2 ხედავს არსებულ ობიექტებს; წაშლილი ბურთის ცენტრს არ ადგენს."
+      ],
+      "model": "florence",
+      "normalized": null,
+      "objects": [
+        {
+          "box": [
+            850.4,
+            695.5649999999999,
+            911.2,
+            774.4490000000001
+          ],
+          "label": "human face"
+        },
+        {
+          "box": [
+            1069.6,
+            611.351,
+            1120.8,
+            689.169
+          ],
+          "label": "human face"
+        },
+        {
+          "box": [
+            1000.8,
+            607.087,
+            1221.6,
+            1064.401
+          ],
+          "label": "man"
+        },
+        {
+          "box": [
+            757.5999999999999,
+            685.971,
+            970.4000000000001,
+            1064.401
+          ],
+          "label": "man"
+        },
+        {
+          "box": [
+            1274.4,
+            397.085,
+            1597.6000000000001,
+            1013.2330000000001
+          ],
+          "label": "skyscraper"
+        },
+        {
+          "box": [
+            940,
+            339.521,
+            1261.6,
+            736.073
+          ],
+          "label": "skyscraper"
+        },
+        {
+          "box": [
+            1277.6,
+            397.085,
+            1559.2,
+            803.231
+          ],
+          "label": "skyscraper"
+        },
+        {
+          "box": [
+            312.8,
+            506.883,
+            469.59999999999997,
+            856.531
+          ],
+          "label": "skyscraper"
+        },
+        {
+          "box": [
+            111.20000000000002,
+            603.889,
+            274.40000000000003,
+            817.0889999999999
+          ],
+          "label": "skyscraper"
+        }
+      ],
+      "raw": "Two men are standing on a white structure. One of the men is wearing a red and white shirt. The other man is wearing a green and white shirt and black pants. There are tall buildings behind the men. ",
+      "revision": "e88a44eaf3791a35eae0c5a47b3dbcd36e67eb6f",
+      "webgpu": true
+    },
+    "smolvlm:d039ab0d4b9311b617e8ffec1d06c8464364aeb3:v3:auto:31a704b978e0b9a51db0578c430ad353845062c170cdd69599aadd627370f814": {
+      "alternatives": [],
+      "device": "webgpu",
+      "duration": 170241.69999999925,
+      "faceObservations": [
+        "არე (849,704,61,70):  The eyes are too close to the camera.",
+        "არე (1064,620,60,66):  The eyes are too close to the camera."
+      ],
+      "limitations": [
+        "მოდელი არ არის კალიბრირებული დაკარგული ბურთის კოორდინატებზე.",
+        "მოდელმა ვალიდური სივრცითი კოორდინატები ვერ დააბრუნა."
+      ],
+      "model": "smolvlm",
+      "normalized": null,
+      "objects": [],
+      "raw": " {\n    \"status\": \"in\",\n    \"x\": \"0\",\n    \"y\": \"0\"\n}",
+      "revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "webgpu": true
+    },
+    "smolvlm:d039ab0d4b9311b617e8ffec1d06c8464364aeb3:v3:wasm:31a704b978e0b9a51db0578c430ad353845062c170cdd69599aadd627370f814": {
+      "alternatives": [],
+      "device": "wasm",
+      "duration": 70792.39999999851,
+      "faceObservations": [
+        "არე (849,704,61,70):  Yes, the eyes are also too small to be assessed.",
+        "არე (1064,620,60,66):  The eyes are too close together. The head tilt is too big."
+      ],
+      "limitations": [
+        "მოდელი არ არის კალიბრირებული დაკარგული ბურთის კოორდინატებზე.",
+        "მოდელმა ვალიდური სივრცითი კოორდინატები ვერ დააბრუნა."
+      ],
+      "model": "smolvlm",
+      "normalized": null,
+      "objects": [],
+      "raw": " {\n    \"status\": \"estimated\",\n    \"status_index\": 0,\n    \"statuses\": [\n        {\n            \"status\": {\n                \"status_id\": \"123456\",\n                \"statuses_index\": \"1\"\n            },\n            \"statuses_{index_id_of_the_ball_in_image_of_ball_of_soccer_ball_from_ball_is_the_smallest_of_small_ball_and_small_small_of_large_ball_ball_small_and_large_of_balls_",
+      "revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "webgpu": true
+    }
+  },
+  "downloads": 21,
+  "outbound": [
+    {
+      "method": "GET",
+      "url": "https://spoter.ge/practice"
+    },
+    {
+      "method": "GET",
+      "url": "https://spoter.ge/assets/practice-game-4-CqH9KIBQ.webp"
+    },
+    {
+      "method": "GET",
+      "url": "https://spoter.ge/assets/practice-game-4-CqH9KIBQ.webp"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/preprocessor_config.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/api/resolve-cache/models/HuggingFaceTB/SmolVLM-256M-Instruct/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/preprocessor_config.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/processor_config.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/tokenizer.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/tokenizer_config.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/api/resolve-cache/models/HuggingFaceTB/SmolVLM-256M-Instruct/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/processor_config.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/api/resolve-cache/models/HuggingFaceTB/SmolVLM-256M-Instruct/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/tokenizer.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/api/resolve-cache/models/HuggingFaceTB/SmolVLM-256M-Instruct/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/tokenizer_config.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/config.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/api/resolve-cache/models/HuggingFaceTB/SmolVLM-256M-Instruct/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/config.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/onnx/embed_tokens.onnx"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/onnx/vision_encoder.onnx"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/onnx/decoder_model_merged.onnx"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/generation_config.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/678a79e88b0ce22ae8998bf2/3bedf5ea4a042bfb3fae6fe53eb8415ffea44e42cdacea454309c194f8a21d69"
+    },
+    {
+      "method": "GET",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/678a79e88b0ce22ae8998bf2/91346f00d97e8c43d8ee8227034843f304f630079e28205885c0b4572990d83b"
+    },
+    {
+      "method": "GET",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/678a79e88b0ce22ae8998bf2/97eb98f9686f7dcd37f445340bae55684874e187ffd98b4c2325f400e932d6c1"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/api/resolve-cache/models/HuggingFaceTB/SmolVLM-256M-Instruct/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/generation_config.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://spoter.ge/assets/practice-game-4-CqH9KIBQ.webp"
+    },
+    {
+      "method": "GET",
+      "url": "https://spoter.ge/assets/practice-game-4-CqH9KIBQ.webp"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/onnx-community/Florence-2-base-ft/resolve/e88a44eaf3791a35eae0c5a47b3dbcd36e67eb6f/preprocessor_config.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/api/resolve-cache/models/onnx-community/Florence-2-base-ft/e88a44eaf3791a35eae0c5a47b3dbcd36e67eb6f/preprocessor_config.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/onnx-community/Florence-2-base-ft/resolve/e88a44eaf3791a35eae0c5a47b3dbcd36e67eb6f/tokenizer.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/onnx-community/Florence-2-base-ft/resolve/e88a44eaf3791a35eae0c5a47b3dbcd36e67eb6f/tokenizer_config.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/api/resolve-cache/models/onnx-community/Florence-2-base-ft/e88a44eaf3791a35eae0c5a47b3dbcd36e67eb6f/tokenizer_config.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/api/resolve-cache/models/onnx-community/Florence-2-base-ft/e88a44eaf3791a35eae0c5a47b3dbcd36e67eb6f/tokenizer.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/onnx-community/Florence-2-base-ft/resolve/e88a44eaf3791a35eae0c5a47b3dbcd36e67eb6f/config.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/api/resolve-cache/models/onnx-community/Florence-2-base-ft/e88a44eaf3791a35eae0c5a47b3dbcd36e67eb6f/config.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/onnx-community/Florence-2-base-ft/resolve/e88a44eaf3791a35eae0c5a47b3dbcd36e67eb6f/onnx/decoder_model_merged_q4.onnx"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/onnx-community/Florence-2-base-ft/resolve/e88a44eaf3791a35eae0c5a47b3dbcd36e67eb6f/onnx/encoder_model_q4.onnx"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/onnx-community/Florence-2-base-ft/resolve/e88a44eaf3791a35eae0c5a47b3dbcd36e67eb6f/generation_config.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/onnx-community/Florence-2-base-ft/resolve/e88a44eaf3791a35eae0c5a47b3dbcd36e67eb6f/onnx/embed_tokens_fp16.onnx"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/onnx-community/Florence-2-base-ft/resolve/e88a44eaf3791a35eae0c5a47b3dbcd36e67eb6f/onnx/vision_encoder_fp16.onnx"
+    },
+    {
+      "method": "GET",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/6672a5bfeac0fb1b9e57c4ea/466cf3d42c728df55092c8fb1fe39d2c756750c9f95034c308805e809f381126"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/api/resolve-cache/models/onnx-community/Florence-2-base-ft/e88a44eaf3791a35eae0c5a47b3dbcd36e67eb6f/generation_config.json"
+    },
+    {
+      "method": "GET",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/6672a5bfeac0fb1b9e57c4ea/36f77b37bf6fc8eb9ba05698506640fe42d64fa1b3be885b7a0f2b85c4f37970"
+    },
+    {
+      "method": "GET",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/6672a5bfeac0fb1b9e57c4ea/71ef29caa867b4f111b6ca2764ed1e31a519a5d71a9f99c58bf656802a0f6a6a"
+    },
+    {
+      "method": "GET",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/6672a5bfeac0fb1b9e57c4ea/a5d5750edfc046c164acce4318fb1a5a94e72a0d6ec00f3dccc367035f916b23"
+    },
+    {
+      "method": "GET",
+      "url": "https://spoter.ge/assets/practice-game-4-CqH9KIBQ.webp"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/onnx/embed_tokens_quantized.onnx"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/onnx/vision_encoder_quantized.onnx"
+    },
+    {
+      "method": "GET",
+      "url": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/onnx/decoder_model_merged_quantized.onnx"
+    },
+    {
+      "method": "GET",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/678a79e88b0ce22ae8998bf2/1f987582d2f848ce0bbf7d7a11831bcc486f0d355715f690927bb92936c7b595"
+    },
+    {
+      "method": "GET",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/678a79e88b0ce22ae8998bf2/b46d600ca0c0f2c971ee4030194246b80b460096fad21f50fcecb96ba2f95224"
+    },
+    {
+      "method": "GET",
+      "url": "https://us.aws.cdn.hf.co/xet-bridge-us/678a79e88b0ce22ae8998bf2/6190e306c5d61bf58dd8aaaa369bb4d5e39412c5ca2cb3d527b22730ab945a7b"
+    }
+  ],
+  "validation": {
+    "date": "2026-12-15",
+    "inference": "Actual installed MV3 extension; authentic pinned public ONNX weights, no inference endpoint.",
+    "weightsOfflineReused": true,
+    "uploadsObserved": false,
+    "photoBenchmark": "One user-supplied practice photograph; no answer or filename in model inputs.",
+    "memorySnapshot": {
+      "combinedChromeProcessRssMiB": 2632.86,
+      "kind": "one observed RSS snapshot during fp32 loading; shared pages may be counted twice; not peak VRAM or a universal minimum"
+    },
+    "finding": "No usable VLM missing-ball center was returned. Florence produced scene text and existing-object boxes. Existing local head-pose fallback stayed visible."
+  }
+}

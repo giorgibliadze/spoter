@@ -71,7 +71,8 @@ function Popup() {
           value={settings.showPanel}
           onChange={(showPanel) => update({ showPanel })}
         />
-        <Toggle
+        <Toggle label="სამიზნის ჩვენება" value={settings.showTarget} onChange={(showTarget) => update({ showTarget })} />
+          <Toggle
           label="ცენტრის ჩვენება"
           value={settings.showCenter}
           onChange={(showCenter) => update({ showCenter })}
@@ -139,6 +140,26 @@ function Popup() {
         <p className="sl-muted">
           Gaze-LLE: 127.0.0.1:8765 · მხოლოდ ორიგინალი ფოტო და თავების არეები
           გადაეცემა თქვენს კომპიუტერზე გაშვებულ სერვისს.
+        </p>
+        <Toggle
+          label="ორიგინალის შედარების ლოკალური სერვისი"
+          value={settings.originalService}
+          onChange={(originalService) => {
+            if (!originalService) {
+              update({ originalService: false });
+              return;
+            }
+            void chrome.permissions
+              .request({ origins: ["http://127.0.0.1/*"] })
+              .then((granted) => {
+                if (granted) update({ originalService: true });
+                else setMessage("ლოკალური სერვისის წვდომა არ გაიცა.");
+              });
+          }}
+        />
+        <p className="sl-muted">
+          OpenCV: 127.0.0.1:8766. API ძიება მხოლოდ თქვენი მოქმედებით;
+          SERPAPI_API_KEY ინახება სერვისზე.
         </p>
         <VisualSettings settings={settings} update={update} />
         <Toggle

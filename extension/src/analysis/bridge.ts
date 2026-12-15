@@ -1,3 +1,4 @@
+import { withTimeout } from "~/utils/diagnostics";
 import type { WorkerRequest, WorkerResponse } from "~/types";
 type Request = WorkerRequest extends infer T
   ? T extends WorkerRequest
@@ -15,13 +16,23 @@ export class AnalysisBridge {
     {
       resolve: (response: WorkerResponse) => void;
       reject: (error: Error) => void;
-      progress: (status: string) => void;
+      progress: (
+        status: string,
+        detail?: WorkerResponse["vlmProgress"],
+      ) => void;
       timer: ReturnType<typeof setTimeout>;
     }
   >();
   private init() {
+    const generation = this.generation;
     return (this.initializing ??= (async () => {
-      const { token } = await chrome.runtime.sendMessage({ type: "TOKEN" });
+      const { token } = await withTimeout(
+        chrome.runtime.sendMessage({ type: "TOKEN" }),
+        15000,
+        "Chrome კავშირის დრო ამოიწურა.",
+      );
+      if (generation !== this.generation)
+        throw new DOMException("ანალიზი გაუქმდა.", "AbortError");
       if (!token) throw new Error("ანალიზის კავშირი ვერ შეიქმნა.");
       const frame = document.createElement("iframe");
       this.frame = frame;
@@ -47,7 +58,12 @@ export class AnalysisBridge {
             const response = e.data as WorkerResponse;
             const item = this.pending.get(response.id);
             if (!item) {
-              if (response.error && !response.id) this.cancel();
+              if (response.error && !response.id)
+                this.fail(new Error(response.error));
+              return;
+            }
+            if (response.vlmProgress) {
+              item.progress(response.vlmProgress.stage, response.vlmProgress);
               return;
             }
             if (response.status) {
@@ -76,12 +92,20 @@ export class AnalysisBridge {
   }
   async request(
     payload: Request,
-    progress: (status: string) => void = () => {},
+    progress: (
+      status: string,
+      detail?: WorkerResponse["vlmProgress"],
+    ) => void = () => {},
   ): Promise<WorkerResponse> {
     const generation = this.generation;
     try {
       await this.init();
     } catch (error) {
+      if ("bitmap" in payload) payload.bitmap.close();
+      if (payload.type === "matching") {
+        payload.game.close();
+        payload.candidate.close();
+      }
       if (generation === this.generation) {
         this.frame?.remove();
         this.port?.close();
@@ -93,21 +117,51 @@ export class AnalysisBridge {
     }
     if (generation !== this.generation) {
       if ("bitmap" in payload) payload.bitmap.close();
+      if (payload.type === "matching") {
+        payload.game.close();
+        payload.candidate.close();
+      }
       throw new DOMException("ანალიზი გაუქმდა.", "AbortError");
     }
     const id = ++this.id;
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
-        this.pending.delete(id);
-        this.port?.postMessage({ type: "cancel" });
-        reject(new Error("ანალიზის დრო ამოიწურა. გამოიყენეთ ხელით კორექცია."));
-      }, 90000);
-      this.pending.set(id, { resolve, reject, progress, timer });
-      this.port!.postMessage(
-        { ...payload, id },
-        "bitmap" in payload ? [payload.bitmap] : [],
+      const timer = setTimeout(
+        () => {
+          this.fail(
+            new Error("ანალიზის დრო ამოიწურა. გამოიყენეთ ხელით კორექცია."),
+          );
+        },
+        payload.type === "local-vlm" ? 600000 : 90000,
       );
+      this.pending.set(id, { resolve, reject, progress, timer });
+      try {
+        this.port!.postMessage(
+          { ...payload, id },
+          "bitmap" in payload
+            ? [payload.bitmap]
+            : payload.type === "matching"
+              ? [payload.game, payload.candidate]
+              : [],
+        );
+      } catch (error) {
+        clearTimeout(timer);
+        this.pending.delete(id);
+        reject(
+          error instanceof Error
+            ? error
+            : new Error("Worker შეტყობინება ვერ გაიგზავნა."),
+        );
+      }
     });
+  }
+  private fail(error: Error) {
+    console.error("[SPOTER-AI] Worker communication error", error);
+    for (const item of this.pending.values()) {
+      clearTimeout(item.timer);
+      item.reject(error);
+    }
+    this.pending.clear();
+    this.port?.postMessage({ type: "cancel" });
   }
   cancel() {
     this.generation++;

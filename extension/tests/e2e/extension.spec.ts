@@ -1,3 +1,4 @@
+import {launchExtensionContext} from "./launch";
 import type { Settings, PracticeResult } from "../../src/types";
 import {
   test,
@@ -32,7 +33,7 @@ function documentFixture(name = "before.html") {
   return html;
 }
 test.beforeAll(async () => {
-  context = await chromium.launchPersistentContext("", {
+  context = await launchExtensionContext("", {
     channel: "chromium",
     headless: true,
     args: [`--disable-extensions-except=${dist}`, `--load-extension=${dist}`],
@@ -74,10 +75,29 @@ test("loads the actual MV3 extension and initializes packaged models for the sup
   await page.goto("https://spoter.ge/practice");
   const panel = page.locator("#sightlines-extension");
   await expect(panel).toBeAttached();
-  await expect(panel.locator(".sl-stage")).toContainText("მხოლოდ თავის პოზა", {
-    timeout: 70000,
-  });
-  await expect(panel.getByTestId("sl-x")).toHaveText("—");
+  await expect(panel.getByTestId("prediction-outcome")).toHaveAttribute(
+    "data-status",
+    "approximate",
+    {
+      timeout: 70000,
+    },
+  );
+  await expect(panel.getByTestId("sl-x")).not.toHaveText("—");
+  await expect(panel.getByTestId("prediction-center-dot")).toBeVisible();
+  await panel.getByRole("button", { name: "AI ანალიზი", exact: true }).click();
+  await expect(
+    panel.getByRole("button", { name: "ხელახალი ანალიზი", exact: true }),
+  ).toBeEnabled({ timeout: 70000 });
+  await panel
+    .getByRole("button", { name: "ხელახალი ანალიზი", exact: true })
+    .click();
+  await expect(
+    panel.getByRole("button", { name: "AI ანალიზი", exact: true }),
+  ).toBeEnabled({ timeout: 70000 });
+  await expect(panel.getByTestId("prediction-outcome")).toHaveAttribute(
+    "data-status",
+    "approximate",
+  );
   await panel.getByLabel("დიაგნოსტიკური რეჟიმი", { exact: true }).check();
   await expect(
     panel.locator(".sl-muted").filter({ hasText: "აღმოჩენილი სახეები:" }),
@@ -108,8 +128,10 @@ test("popup settings persist and manual rays place an exact marker without placi
   await popup.getByLabel("ვარჯიშის შედეგის შემოწმება", { exact: true }).check();
   await popup.close();
   await page.bringToFront();
+  await host.getByRole("button", { name: "გასუფთავება", exact: true }).click();
   await expect(host.getByTestId("sl-x")).toHaveText("—");
   const header = host.locator("header");
+  await header.scrollIntoViewIfNeeded();
   const box = await header.boundingBox();
   if (!box) throw new Error("panel missing");
   await page.mouse.move(box.x + 90, box.y + 15);
@@ -145,27 +167,28 @@ test("popup settings persist and manual rays place an exact marker without placi
       ),
     ),
   ).toBe(before);
-  const color = await host
-    .locator("canvas")
-    .evaluate((canvas: HTMLCanvasElement) => {
-      const image = document.querySelector<HTMLImageElement>(
-          '[data-testid="game-image-plane"] img',
-        )!,
-        r = image.getBoundingClientRect(),
-        c = canvas.getBoundingClientRect(),
-        dpr = devicePixelRatio;
-      return Array.from(
-        canvas
-          .getContext("2d")!
-          .getImageData(
-            Math.floor((r.left + r.width * 0.5 - c.left) * dpr),
-            Math.floor((r.top + (r.height * 200) / 1066 - c.top) * dpr),
-            1,
-            1,
-          ).data,
-      );
-    });
-  expect(color.slice(0, 3)).toEqual([255, 51, 79]);
+  const dot = host.getByTestId("prediction-center-dot");
+  await expect(dot).toHaveAttribute("fill", "#ff0000");
+  await expect(dot).toHaveAttribute("r", "2");
+  await expect(dot).toBeVisible();
+  const position = await dot.evaluate((el) => {
+    const d = el.getBoundingClientRect();
+    const r = document
+      .querySelector('[data-testid="game-image-plane"] img')!
+      .getBoundingClientRect();
+    return {
+      dx: d.left + d.width / 2 - (r.left + r.width * 0.5),
+      dy: d.top + d.height / 2 - (r.top + (r.height * 200) / 1066),
+      width: d.width,
+    };
+  });
+  expect(Math.abs(position.dx)).toBeLessThan(0.01);
+  expect(Math.abs(position.dy)).toBeLessThan(0.01);
+  expect(position.width).toBe(4);
+  await host.getByLabel("სამიზნის ჩვენება", { exact: true }).uncheck();
+  await expect(host.getByTestId("prediction-crosshair")).toBeHidden();
+  await host.getByLabel("სამიზნის ჩვენება", { exact: true }).check();
+  await expect(dot).toBeVisible();
   await page.screenshot({
     path: "test-results/extension-manual.png",
     fullPage: true,
@@ -211,27 +234,69 @@ test("marker follows native zoom/pan/DPR and fullscreen while original coordinat
   await expect(host.getByTestId("sl-x")).toHaveText("800.00");
   await expect(host.getByTestId("sl-y")).toHaveText("200.00");
   await expect
-    .poll(async () =>
-      host.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
-        const image = document.querySelector<HTMLImageElement>(
-            '[data-testid="game-image-plane"] img',
-          )!,
-          r = image.getBoundingClientRect(),
-          c = canvas.getBoundingClientRect(),
-          dpr = devicePixelRatio;
-        return Array.from(
-          canvas
-            .getContext("2d")!
-            .getImageData(
-              Math.floor((r.left + r.width * 0.5 - c.left) * dpr),
-              Math.floor((r.top + (r.height * 200) / 1066 - c.top) * dpr),
-              1,
-              1,
-            ).data,
-        ).slice(0, 3);
+    .poll(() =>
+      host.getByTestId("prediction-center-dot").evaluate((el) => {
+        const d = el.getBoundingClientRect();
+        const r = document
+          .querySelector('[data-testid="game-image-plane"] img')!
+          .getBoundingClientRect();
+        return Math.max(
+          Math.abs(d.left + d.width / 2 - (r.left + r.width * 0.5)),
+          Math.abs(d.top + d.height / 2 - (r.top + (r.height * 200) / 1066)),
+          Math.abs(d.width - 4),
+        );
       }),
     )
-    .toEqual([255, 51, 79]);
+    .toBeLessThan(0.01);
+  await sw.evaluate(async () => {
+    const { settings: stored } = await chrome.storage.local.get("settings");
+    const settings = stored as Settings;
+    await chrome.storage.local.set({
+      settings: {
+        ...settings,
+        debug: false,
+        showRays: false,
+        showLandmarks: false,
+        showBody: false,
+        showHeatmap: false,
+      },
+    });
+  });
+  await expect(host.getByTestId("prediction-center-dot")).toBeVisible();
+  const savedTransform = await page.evaluate(() => {
+    const plane = document.querySelector<HTMLElement>(
+      '[data-testid="game-image-plane"]',
+    )!;
+    const old = plane.style.transform;
+    plane.style.transform =
+      "translate(-50%, -50%) rotate(13deg) skewX(7deg) scale(.9)";
+    const probe = document.createElement("span");
+    probe.id = "coordinate-probe";
+    probe.style.cssText = `position:absolute;left:50%;top:${(200 / 1066) * 100}%;width:0;height:0`;
+    plane.append(probe);
+    return old;
+  });
+  await expect
+    .poll(() =>
+      host.getByTestId("prediction-center-dot").evaluate((el) => {
+        const d = el.getBoundingClientRect(),
+          p = document
+            .getElementById("coordinate-probe")!
+            .getBoundingClientRect();
+        return Math.max(
+          Math.abs(d.left + d.width / 2 - p.left),
+          Math.abs(d.top + d.height / 2 - p.top),
+          Math.abs(d.width - 4),
+        );
+      }),
+    )
+    .toBeLessThan(0.03);
+  await page.evaluate((transform) => {
+    document.querySelector<HTMLElement>(
+      '[data-testid="game-image-plane"]',
+    )!.style.transform = transform;
+    document.getElementById("coordinate-probe")!.remove();
+  }, savedTransform);
   const cdp = await context.newCDPSession(page);
   await cdp.send("Emulation.setDeviceMetricsOverride", {
     width: 1300,
@@ -243,7 +308,7 @@ test("marker follows native zoom/pan/DPR and fullscreen while original coordinat
   await expect
     .poll(() =>
       host
-        .locator("canvas")
+        .locator('canvas:not([data-testid="original-match-overlay"])')
         .evaluate(
           (c: HTMLCanvasElement) => c.width / Number.parseFloat(c.style.width),
         ),
@@ -271,6 +336,12 @@ test("marker follows native zoom/pan/DPR and fullscreen while original coordinat
     )
     .toBe(true);
   await expect(host.getByTestId("sl-x")).toHaveText("800.00");
+  await expect(host.getByTestId("prediction-center-dot")).toBeVisible();
+  expect(
+    await host
+      .getByTestId("prediction-center-dot")
+      .evaluate((el) => el.getBoundingClientRect().width),
+  ).toBe(4);
   await page.evaluate(() => document.exitFullscreen());
   await expect
     .poll(() => page.evaluate(() => document.fullscreenElement === null))
@@ -323,6 +394,7 @@ test("SPA photo replacement/remount clears stale coordinates, reuses cached infe
     history.pushState({}, "", "/practice/second");
   });
   await expect(host.getByTestId("sl-x")).toHaveText("—");
+  await expect(host.getByTestId("prediction-crosshair")).toBeHidden();
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/src/popup/index.html`);
   await expect(
@@ -375,7 +447,9 @@ test("SPA photo replacement/remount clears stale coordinates, reuses cached infe
   await popup2.getByLabel("მცურავი პანელი", { exact: true }).check();
   await popup2.getByLabel("გაფართოება ჩართულია", { exact: true }).uncheck();
   await popup2.close();
-  await expect(host.locator("canvas")).not.toBeVisible();
+  await expect(
+    host.locator('canvas:not([data-testid="original-match-overlay"])'),
+  ).not.toBeVisible();
   await page.reload();
   await expect(host.locator(".sl-panel")).not.toBeVisible();
   const popup3 = await context.newPage();
@@ -397,9 +471,13 @@ test("SPA photo replacement/remount clears stale coordinates, reuses cached infe
 test("a manually selected face region runs real landmark inference without placing native pins", async () => {
   await page.goto("https://spoter.ge/practice");
   const host = page.locator("#sightlines-extension");
-  await expect(host.locator(".sl-stage")).toContainText("მხოლოდ თავის პოზა", {
-    timeout: 70000,
-  });
+  await expect(host.getByTestId("prediction-outcome")).toHaveAttribute(
+    "data-status",
+    "approximate",
+    {
+      timeout: 70000,
+    },
+  );
   await host
     .getByRole("button", { name: "გამოტოვებული სახის მონიშვნა", exact: true })
     .click();
@@ -421,9 +499,13 @@ test("a manually selected face region runs real landmark inference without placi
       r.x + (x / 1600) * r.width,
       r.y + (y / 1066) * r.height,
     );
-  await expect(host.locator(".sl-stage")).toContainText("მხოლოდ თავის პოზა", {
-    timeout: 70000,
-  });
+  await expect(host.getByTestId("prediction-outcome")).toHaveAttribute(
+    "data-status",
+    "approximate",
+    {
+      timeout: 70000,
+    },
+  );
   await expect(
     host.locator(".sl-muted").filter({ hasText: "ანალიზის ხარისხი:" }),
   ).toContainText("სახის არე ხელით არჩეულია");
